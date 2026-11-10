@@ -14,13 +14,7 @@
 
 .newton_step_inner <- function(pars, fn, sfn, ..., control, trace=0, kept = NULL,
                                attr2pass = 'beta') {
-#                                f2return = list(
-#                                  finalnames = c('gradient', 'Hessian', 'cholHessian', 'diagHessian', 'rankHessian'),
-#                                  workingnames = c('gradient', 'Hessian', 'cholH', 'diagH', 'rank')),
-#                                s2return = list(finalnames = c('gradient', 'Hessian', 'cholHessian', 'diagHessian', 'rankHessian'),
-#                                                workingnames = c('gradient', 'Hessian', 'cholH', 'diagH', 'rank'))
-# ) {
-#   
+
   steptol <- control$steptol
   itlim <- control$itlim
   fntol <- control$fntol
@@ -54,9 +48,7 @@
       step0 <- sfn(pars, ..., kept = kept)
       gg <- 1e6 * 1:3
     }
-    # else {
-    #   step0 <- step1
-    # }
+
     g <- attr(step0, "gradient")
     gg <- c(max(abs(g)), gg)
     
@@ -130,34 +122,18 @@
     cat(paste("\n ", it, "iterations:", report, "\n"))
   out <- list(par=as.vector(pars), objective=f0)
   out <- c(out, attributes(pars))
-  # out$gradient <- attr(step0, "gradient")
-  # out$Hessian <- attr(step0, "Hessian")
-  # if (!is.null(attr(step0, "PP"))) {
-  #   drop <- .rank2drop(attr(step0, "PP"))
-  #   if (length(drop) > 0) {
-  #     if (any(!kept)) browser()
-  #     kept[which(kept)[drop]] <- FALSE
-  #   }
-  # }
   if (!is.null(attr(step0, "PP")))
     kept <- .new.kept(attr(step0, "PP"), kept)
   out$kept <- kept
-  # out$cholHessian <- attr(step0, "cholH")
-  # out$diagHessian <- attr(step0, "diagH")
-  # out$rankHessian <- attr(step0, "rank")
   out$convergence <- 0
   out$report <- report
   out$iterations <- it
   out$gradconv <- substr(report, 1, 4) == "grad"
-  # if (!is.null(attr(pars, "beta")))
-  #   out$beta <- attr(pars, "beta")
   if (!is.null(attr(f0, 'gradient'))) {
     out <- c(out, attributes(f0))
   } else {
     out <- c(out, attributes(step0))
   }
-  # if (!is.null(attr2return))
-  #   out[attr2return$finalnames] <- attributes(f0)[attr2return$workingnames]
   out$fevaluations <- evals
   out
 }
@@ -197,7 +173,6 @@
   
   while(nkept > nkept1) {
     nkept <- nkept1
-    # fit0$par[!fit0$kept] <- 0
     fit0 <- .newton_step_inner(fit0$par, fn, sfn, ..., control=control, trace=trace, kept=fit0$kept)
     nkept1 <- sum(fit0$kept)
   }
@@ -214,131 +189,10 @@
   cat(paste(report, collapse="\n"))
 }
 
-# .BFGS <- function(pars, fn, gfn, ..., control, trace=0) {
-#   
-#   steptol <- control$steptol
-#   itlim <- control$itlim
-#   fntol <- control$fntol
-#   gradtol <- control$gradtol
-#   stepmax <- control$stepmax
-#   dgradtol <- control$dgradtol
-#   
-#   it <- 0
-#   okay <- TRUE
-#   f0 <- fn(pars, ...)
-#   g1 <- NULL
-#   I <- iH <- diag(length(pars))
-#   
-#   while (okay) {
-#     it <- it + 1
-#     attr(pars, "beta") <- attr(f0, "beta")
-#     if (it == 1) {
-#       g <- gfn(pars, ...)
-#       gg <- 1e6 * 1:3
-#     } else {
-#       g <- g1
-#     }
-#     gg <- c(max(abs(g)), gg)
-#     
-#     if (trace)
-#       .itreport(f0, g, it - 1)
-#     
-#     if (gg[1] < gradtol) {
-#       report <- c("gradient tolerance reached")
-#       break
-#     }
-#     
-#     if (abs(diff(range(gg[1:4]))) < dgradtol) {
-#       report <- c("gradient difference tolerance reached")
-#       break
-#     }
-#     
-#     # if (it > 1) g0 <- g
-#     # if (!is.null(g1)) {
-#     #   g <- g1
-#     # } else {
-#     #   attr(pars, "beta") <- attr(f0, "beta")
-#     #   g <- gfn(pars, ...)
-#     # }
-#     # if (trace) 
-#     #   .itreport(f0, g, it - 1)
-#     # if (mean(abs(g)) < gradtol) {
-#     #   report <- c("gradient tolerance reached")
-#     #   break
-#     # }
-#     step0 <- crossprod(iH, g)
-#     biggest <- max(abs(step0))
-#     if (biggest > stepmax)
-#       step0 <- step0 * stepmax / biggest
-#     # step0 <- sign(step0) * pmin(abs(step0), stepmax)
-#     alpha <- 1
-#     report <- NULL
-#     ls <- TRUE
-#     while(ls & is.null(report)) {
-#       step <- alpha * step0
-#       stepokay <- sqrt(sum(step^2)) > steptol
-#       if (!stepokay) {
-#         report <- c('step tolerance reached')
-#       } else {
-#         theta1 <- pars - step
-#         f1 <- fn(theta1, ...)
-#         d <- f1 - f0
-#         if (d < 0) {
-#           attr(theta1, "beta") <- attr(f1, "beta")
-#           g1 <- gfn(theta1, ...)
-#           if (any(!is.finite(g1))) {
-#             d <- 1
-#           } else {
-#             yk <- g1 - g
-#             denom <- sum(- yk * step)
-#             if (denom <= 0 || !is.finite(denom)) {
-#               d <- 1
-#             } else {
-#               t1 <- I - tcrossprod(- step, yk) / denom
-#               t2 <- I - tcrossprod(yk, - step) / denom
-#               t3 <- tcrossprod(- step) / denom
-#               iH <- t1 %*% iH %*% t2 + t3
-#               if (any(!is.finite(iH))) 
-#                 d <- 1
-#             }
-#           }
-#         }
-#         if (d < 0) {
-#           f0 <- f1
-#           pars <- theta1
-#           ls <- FALSE
-#           g <- g1
-#         } else {
-#           if (abs(d) < fntol) {
-#             report <- 'function tolerance reached'
-#           } else {
-#             alpha <- .5 * alpha
-#           }
-#         }
-#       }
-#     }
-#     if (!is.null(report)) 
-#       break
-#     if (it == itlim) {
-#       report <- 'iteration limit reached'
-#       okay <- FALSE
-#     }
-#   }
-#   if (trace) cat(paste("\n ", it, "iterations:", report, "\n"))
-#   out <- list(par=as.vector(pars), objective=f0)
-#   out$gradient <- g
-#   out$convergence <- 0
-#   out$report <- report
-#   out$iterations <- it
-#   if (!is.null(attr(pars, "beta"))) out$beta <- attr(pars, "beta")
-#   out
-# }
 
 .BFGS <- function(pars, fn, gfn, ..., control, trace = 0, 
                   attr2pass = 'beta') {
-                  # attr2return = list(finalnames = 'beta',
-                  #                    workingnames = 'beta')) {
-                  # 
+
   steptol <- control$steptol
   itlim <- control$itlim
   fntol <- control$fntol
@@ -383,24 +237,10 @@
       break
     }
     
-    # if (it > 1) g0 <- g
-    # if (!is.null(g1)) {
-    #   g <- g1
-    # } else {
-    #   attr(pars, "beta") <- attr(f0, "beta")
-    #   g <- gfn(pars, ...)
-    # }
-    # if (trace) 
-    #   .itreport(f0, g, it - 1)
-    # if (mean(abs(g)) < gradtol) {
-    #   report <- c("gradient tolerance reached")
-    #   break
-    # }
     step0 <- crossprod(iH, g)
     biggest <- max(abs(step0))
     if (biggest > stepmax)
       step0 <- step0 * stepmax / biggest
-    # step0 <- sign(step0) * pmin(abs(step0), stepmax)
     alpha <- 1
     report <- NULL
     ls <- TRUE
@@ -471,7 +311,5 @@
   }
   out$gradient <- g
   out$Hessian <- NULL
-  # if (!is.null(attr2return))
-  #   out[attr2return$finalnames] <- attributes(f0)[attr2return$workingnames]
   out
 }

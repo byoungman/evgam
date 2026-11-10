@@ -1,3 +1,19 @@
+## evgam 1.0.3
+
+### Changes
+
+* Added `cvevgam()` for choosing smoothing parameters by cross-validation, as an alternative to REML. Smoothing parameters maximize the cross-validated log-likelihood, using its analytic gradient with respect to the log smoothing parameters. Folds can be K-fold (`folds`) or repeated random splits in a given training-to-validation ratio (`ratio`), and can be blocked by a variable in `data` (`group`), e.g. years, so that dependent observations are not split between training and validation data. The returned object is an ordinary `evgam` object fitted to all data, with an extra component `cv`. Optional arguments give an approximate variance for the selected log smoothing parameters (`Vrho = TRUE`) and a sandwich adjustment of the final fit (`sandwich`).
+
+* Added `evgam_sandwich()` for post-hoc cluster-robust (sandwich) adjustment of the variance-covariance matrices of a fitted `evgam` object, assuming independence between clusters identified by a variable in `data`. With `type = "full"`, `Vp` is replaced by the sandwich covariance matrix; with `type = "magnitude"`, it is scaled by a single factor. Estimates are unchanged. This works with smoothing parameters chosen by REML or by `cvevgam()`.
+
+* `family = "exponential"` now supplies quantile, distribution and inverse-link functions, so `predict()` and `simulate()` support `type = "response"` and `type = "quantile"` for it.
+
+* Documented the `inits` argument of `evgam.control()`, and corrected the descriptions and stated defaults of its `inner` and `outer` control parameters.
+
+### Bug fixes
+
+* Corrected code for the fitting of smooth-free models.
+
 ## evgam 1.0.2
 
 ### Changes:

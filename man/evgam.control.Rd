@@ -4,19 +4,23 @@
 \alias{evgam.control}
 \title{Create control parameters for evgam fitting}
 \usage{
-evgam.control(inner = NULL, outer = NULL)
+evgam.control(inner = NULL, outer = NULL, inits = NULL)
 }
 \arguments{
 \item{inner}{An optional named \code{list} of control parameters to override 
 the default values for the inner optimization loop. Defaults to \code{NULL}.}
 
-\item{outer}{An optional named \code{list} of control parameters to override 
+\item{outer}{An optional named \code{list} of control parameters to override
 the default values for the outer optimization loop. Defaults to \code{NULL}.}
+
+\item{inits}{An optional named \code{list} of control parameters to override
+the default values for finding initial basis coefficients; see Details.
+Defaults to \code{NULL}.}
 }
 \value{
-A nested named \code{list} with two components: \code{outer} and 
-  \code{inner}. Each component contains the finalized tuning values used 
-  by the fitting algorithms.
+A nested named \code{list} with three components: \code{outer},
+  \code{inner} and \code{inits}. Each component contains the finalized
+  tuning values used by the fitting algorithms.
 }
 \description{
 Defines and updates optimization settings for both the inner and outer iterations 
@@ -26,20 +30,47 @@ used in extreme value generalized additive models (`evgam`).
 The function returns a nested list containing settings for \code{outer} and 
 \code{inner} optimization. Each sub-list can configure the following parameters:
 \itemize{
-  \item \code{steptol} Minimum step length tolerance. Iteration terminates 
-    if steps fall below this value. Defaults: outer = \code{1e-12}, inner = \code{1e-12}.
-  \item \code{itlim} Maximum number of iterations allowed. 
+  \item \code{steptol} Step length tolerance. Iteration terminates if the
+    Euclidean norm of a proposed step falls below this value.
+    Defaults: outer = \code{1e-4}, inner = \code{1e-12}.
+  \item \code{itlim} Maximum number of iterations allowed.
     Defaults: outer = \code{100}, inner = \code{100}.
-  \item \code{fntol} Relative function convergence tolerance. 
-    Defaults: outer = \code{1e-8}, inner = \code{1e-8}.
-  \item \code{gradtol} Convergence tolerance for the mean absolute gradient. 
-    Defaults: outer = \code{1e-2}, inner = \code{1e-4}.
-  \item \code{stepmax} Maximum allowable step length scaled to prevent 
-    excessive jumps. Defaults: outer = \code{3}, inner = \code{100}.
-  \item \code{alpha0} Initial step length factor for backtracking line searches. 
+  \item \code{fntol} Function convergence tolerance. Iteration terminates
+    if the absolute change in the objective is below this value.
+    Defaults: outer = \code{1e-6}, inner = \code{1e-8}.
+  \item \code{gradtol} Gradient convergence tolerance. Iteration terminates
+    if the maximum absolute gradient is below this value.
+    Defaults: outer = \code{1e-2}, inner = \code{1e-5}.
+  \item \code{stepmax} Maximum step size. Steps are rescaled so that their
+    largest absolute element is at most this value, to prevent excessive
+    jumps. Defaults: outer = \code{3}, inner = \code{100}.
+  \item \code{alpha0} Initial step length multiplier for backtracking line
+    searches in Newton iterations; BFGS iterations start from 1.
     Defaults: outer = \code{10}, inner = \code{1}.
-  \item \code{dgradtol} Derivative gradient tolerance threshold. 
-    Defaults: outer = \code{1e-4}, inner = \code{1e-6}.
+  \item \code{dgradtol} Gradient stagnation tolerance. Iteration terminates
+    if the maximum absolute gradients of the last four iterations differ
+    by less than this value. Defaults: outer = \code{1e-4}, inner = \code{1e-6}.
+  \item \code{rho0} Backtracking factor for line searches in Newton
+    iterations: after a rejected step, the step length multiplier is
+    multiplied by this value (or by 0.1 when it equals 1); BFGS iterations
+    halve it. Defaults: outer = \code{0.5}, inner = \code{0.5}.
+}
+
+The \code{inits} sub-list controls how initial basis coefficients are found
+before the inner iterations start, using \link[stats]{optim}'s default
+Nelder-Mead method on the unpenalized negative log-likelihood:
+\itemize{
+  \item \code{neldermead} An integer giving how much Nelder-Mead
+    optimization is used. With \code{0}, none is used; with \code{1}, the
+    constant (intercept-only) model's coefficients, used when
+    \code{evgam(..., inits = NULL)}, are refined by Nelder-Mead before
+    Newton iterations; with \code{2}, all initial basis coefficients are
+    additionally refined by Nelder-Mead, followed by Newton iterations.
+    Values above \code{0} can help when Newton iterations from the default
+    starting values fail, e.g. for distributions with bounded support, at
+    extra computational cost. Default: \code{0}.
+  \item \code{maxit} Maximum number of Nelder-Mead iterations, passed to
+    \link[stats]{optim} as \code{control$maxit}. Default: \code{500}.
 }
 }
 \examples{
@@ -48,5 +79,8 @@ default_control <- evgam.control()
 
 # Customise specific inner loop parameters
 custom_control <- evgam.control(inner = list(itlim = 500, gradtol = 1e-6))
+
+# Refine initial values with Nelder-Mead
+nm_control <- evgam.control(inits = list(neldermead = 1, maxit = 1000))
 
 }

@@ -1308,6 +1308,8 @@
     # }
     likdata0$CH <- diag(length(inits))
     likdata0$compmode <- numeric(length(inits))
+    if (likdata$control$inits$neldermead >= 1)
+      inits <- optim(inits, .nllh.nopen, likdata=likdata0, likfns=likfns, control = list(maxit = likdata$control$inits$maxit))$par
     beta0 <- .newton_step_inner(inits, .nllh.nopen, .search.nopen, likdata=likdata0, likfns=likfns, control=likdata$control$inner)$par
   } else {
     if (is.list(inits)) {
@@ -1398,6 +1400,12 @@
     } else {
       k <- 1 / mean(diag(crossprod(iH, J)))
     }
+  }
+  if (likdata$control$inits$neldermead >= 2) {
+    likdata$CH <- CH
+    likdata$compmode <- compmode
+    beta0 <- optim(beta0, .nllh.nopen, likdata=likdata, likfns=likfns, control = list(maxit = likdata$control$inits$maxit))$par
+    beta0 <- .newton_step_inner(beta0, .nllh.nopen, .search.nopen, likdata=likdata, likfns=likfns, control=likdata$control$inner)$par
   }
   if (family == 'gpdab')
     attr(beta0, 'ab') <- attr(inits, 'ab')
@@ -1576,7 +1584,7 @@
   
   # fit.inner <- .newton_step(beta, .nllh.nopen, .search.nopen, likdata=likdata, likfns=likfns, control=likdata$control$inner)
   
-  likdata$S <- diag(length(beta))
+  likdata$S <- diag(0 * beta)
   
   fit.inner <- .newton_step(beta, .nllh.pen, .search.pen, likdata=likdata, likfns=likfns, control=likdata$control$inner)
   

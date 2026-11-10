@@ -1,7 +1,7 @@
 Package: evgam
 Type: Package
 Title: Generalised Additive Extreme Value Models
-Version: 1.0.2
+Version: 1.0.3
 Date: 2026-08-20
 Authors@R: 
       c(person("Ben", "Youngman", role = c("aut", "cre"), email = "b.youngman@exeter.ac.uk",
