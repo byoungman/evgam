@@ -85,7 +85,10 @@ evgam(
 
 \item{sparse}{logical: should matrices be coerced to be recognised as sparse? Defaults to \code{FALSE}}
 
-\item{args}{a list of arguments to supply to the likelihood. Default to none, which is \code{list()}}
+\item{args}{a list of arguments to supply to the likelihood. Default to none, which is \code{list()}.
+For \code{family = "gev2"}, \code{args$weights} gives observation weights: a vector with one
+element per row of \code{data}, a matrix with one row per row of \code{data} (for a matrix
+response), or the name of a column of \code{data}}
 
 \item{jitter}{logical: should initial rho values be jittered before they're optimized? Defaults to \code{TRUE}}
 }

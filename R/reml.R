@@ -23,18 +23,36 @@
   rho <- .pars2rho(pars, likdata, Sdata)
   sp <- exp(rho)
   likdata$S <- .makeS(Sdata, sp)
-  fitbeta <- .newton_step(beta, .nllh.pen, .search.pen, likdata=likdata, likfns=likfns, control=likdata$control$inner)
-  if (!fitbeta$gradconv) {
+  ctrl <- likdata$control$inner
+  ## inner penalised Newton fit, and whether it converged
+  nstep <- function(b, control)
+    try(.newton_step(b, .nllh.pen, .search.pen, likdata=likdata, likfns=likfns,
+                     control=control), silent=TRUE)
+  conv <- function(f) !inherits(f, "try-error") && isTRUE(f$gradconv)
+  ## warm start from the previous accepted coefficients
+  fitbeta <- nstep(beta, ctrl)
+  if (!conv(fitbeta)) {
+    ## continue from where that got to, via nlminb if possible, then with
+    ## more Newton iterations
+    start <- if (inherits(fitbeta, "try-error")) beta else fitbeta$par
     if (!likdata$sparse) {
-      temp <- try(nlminb(fitbeta$par, .nllh.pen, .grad.pen, .hess.pen, likdata = likdata, likfns = likfns), silent = TRUE)
-    if (!inherits(temp, 'try-error'))
-      fitbeta <- temp
+      temp <- try(nlminb(start, .nllh.pen, .grad.pen, .hess.pen, likdata = likdata,
+                         likfns = likfns), silent = TRUE)
+      if (!inherits(temp, 'try-error') && is.finite(temp$objective))
+        start <- temp$par
     }
-    ctrl <- likdata$control$inner
-    ctrl$itlim <- 1e3
-    fitbeta <- .newton_step(fitbeta$par, .nllh.pen, .search.pen, likdata=likdata, likfns=likfns, control=likdata$control$inner)
+    ctrl2 <- ctrl
+    ctrl2$itlim <- 1e3
+    fitbeta <- nstep(start, ctrl2)
   }
   if (inherits(fitbeta, "try-error")) 
+    return(1e20)
+  ## optionally, reject smoothing parameters at which the coefficients
+  ## haven't converged, so the outer iterations only accept points where
+  ## they have, and the REML gradient (which assumes they have) is valid;
+  ## not at the first evaluation, which has no alternative
+  first_eval <- is.null(attr(pars, "first"))
+  if (!conv(fitbeta) && isTRUE(ctrl$reject_nonconv) && !first_eval)
     return(1e20)
   logdetSdata <- try(.logdetS(Sdata, rho), silent = TRUE)
   if (inherits(logdetSdata, 'try-error'))
@@ -51,6 +69,7 @@
   attr(out, "Hessian") <- fitbeta$Hessian
   attr(out, "objective") <- fitbeta$objective
   attr(out, "pars") <- as.vector(pars)
+  attr(out, "gradconv") <- conv(fitbeta)
   return(out)
 }
 

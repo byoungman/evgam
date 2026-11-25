@@ -2,22 +2,25 @@
 
 .gpd2.d0 <- function(pars, likdata) {
 likdata$y <- as.matrix(likdata$y)
-nhere <- rowSums(is.finite(likdata$y))  
-out <- gpd2d0(split(pars, likdata$idpars), likdata$X[[1]], likdata$X[[2]], likdata$y, likdata$dupid, likdata$duplicate, nhere)
+nhere <- rowSums(is.finite(likdata$y))
+wmat <- .wmat(likdata)
+out <- gpd2d0(split(pars, likdata$idpars), likdata$X[[1]], likdata$X[[2]], likdata$y, wmat, likdata$dupid, likdata$duplicate, nhere)
 out
 }
 
 .gpd2.d12 <- function(pars, likdata, sandwich = FALSE) {
   likdata$y <- as.matrix(likdata$y)
-  nhere <- rowSums(is.finite(likdata$y))  
-  out <- gpd2d12(split(pars, likdata$idpars), likdata$X[[1]], likdata$X[[2]], likdata$y, likdata$dupid, likdata$duplicate, nhere)
+  nhere <- rowSums(is.finite(likdata$y))
+  wmat <- .wmat(likdata)
+  out <- gpd2d12(split(pars, likdata$idpars), likdata$X[[1]], likdata$X[[2]], likdata$y, wmat, likdata$dupid, likdata$duplicate, nhere)
   out
 }
 
 .gpd2.d34 <- function(pars, likdata) {
   likdata$y <- as.matrix(likdata$y)
-  nhere <- rowSums(is.finite(likdata$y))  
-  out <- gpd2d34(split(pars, likdata$idpars), likdata$X[[1]], likdata$X[[2]], likdata$y, likdata$dupid, likdata$duplicate, nhere)
+  nhere <- rowSums(is.finite(likdata$y))
+  wmat <- .wmat(likdata)
+  out <- gpd2d34(split(pars, likdata$idpars), likdata$X[[1]], likdata$X[[2]], likdata$y, wmat, likdata$dupid, likdata$duplicate, nhere)
   out
 }
 

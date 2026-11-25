@@ -996,8 +996,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // gev2d0
-double gev2d0(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::uvec dupid, int dcate, arma::ivec nhere);
-RcppExport SEXP _evgam_gev2d0(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
+double gev2d0(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::mat wmat, arma::uvec dupid, int dcate, arma::ivec nhere);
+RcppExport SEXP _evgam_gev2d0(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP wmatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -1006,16 +1006,17 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type X3(X3SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type wmat(wmatSEXP);
     Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
     Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
     Rcpp::traits::input_parameter< arma::ivec >::type nhere(nhereSEXP);
-    rcpp_result_gen = Rcpp::wrap(gev2d0(pars, X1, X2, X3, ymat, dupid, dcate, nhere));
+    rcpp_result_gen = Rcpp::wrap(gev2d0(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere));
     return rcpp_result_gen;
 END_RCPP
 }
 // gev2d12
-arma::mat gev2d12(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::uvec dupid, int dcate, arma::ivec nhere);
-RcppExport SEXP _evgam_gev2d12(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
+arma::mat gev2d12(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::mat wmat, arma::uvec dupid, int dcate, arma::ivec nhere);
+RcppExport SEXP _evgam_gev2d12(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP wmatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -1024,16 +1025,17 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type X3(X3SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type wmat(wmatSEXP);
     Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
     Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
     Rcpp::traits::input_parameter< arma::ivec >::type nhere(nhereSEXP);
-    rcpp_result_gen = Rcpp::wrap(gev2d12(pars, X1, X2, X3, ymat, dupid, dcate, nhere));
+    rcpp_result_gen = Rcpp::wrap(gev2d12(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere));
     return rcpp_result_gen;
 END_RCPP
 }
 // gev2d34
-arma::mat gev2d34(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::uvec dupid, int dcate, arma::ivec nhere);
-RcppExport SEXP _evgam_gev2d34(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
+arma::mat gev2d34(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::mat wmat, arma::uvec dupid, int dcate, arma::ivec nhere);
+RcppExport SEXP _evgam_gev2d34(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP wmatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -1042,16 +1044,17 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type X3(X3SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type wmat(wmatSEXP);
     Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
     Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
     Rcpp::traits::input_parameter< arma::ivec >::type nhere(nhereSEXP);
-    rcpp_result_gen = Rcpp::wrap(gev2d34(pars, X1, X2, X3, ymat, dupid, dcate, nhere));
+    rcpp_result_gen = Rcpp::wrap(gev2d34(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere));
     return rcpp_result_gen;
 END_RCPP
 }
 // gev2spd0
-double gev2spd0(Rcpp::List pars, arma::sp_mat X1, arma::sp_mat X2, arma::sp_mat X3, arma::mat ymat, arma::uvec dupid, int dcate, arma::ivec nhere);
-RcppExport SEXP _evgam_gev2spd0(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
+double gev2spd0(Rcpp::List pars, arma::sp_mat X1, arma::sp_mat X2, arma::sp_mat X3, arma::mat ymat, arma::mat wmat, arma::uvec dupid, int dcate, arma::ivec nhere);
+RcppExport SEXP _evgam_gev2spd0(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP wmatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -1060,16 +1063,17 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< arma::sp_mat >::type X2(X2SEXP);
     Rcpp::traits::input_parameter< arma::sp_mat >::type X3(X3SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type wmat(wmatSEXP);
     Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
     Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
     Rcpp::traits::input_parameter< arma::ivec >::type nhere(nhereSEXP);
-    rcpp_result_gen = Rcpp::wrap(gev2spd0(pars, X1, X2, X3, ymat, dupid, dcate, nhere));
+    rcpp_result_gen = Rcpp::wrap(gev2spd0(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere));
     return rcpp_result_gen;
 END_RCPP
 }
 // gev2spd12
-arma::mat gev2spd12(Rcpp::List pars, arma::sp_mat X1, arma::sp_mat X2, arma::sp_mat X3, arma::mat ymat, arma::uvec dupid, int dcate, arma::ivec nhere);
-RcppExport SEXP _evgam_gev2spd12(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
+arma::mat gev2spd12(Rcpp::List pars, arma::sp_mat X1, arma::sp_mat X2, arma::sp_mat X3, arma::mat ymat, arma::mat wmat, arma::uvec dupid, int dcate, arma::ivec nhere);
+RcppExport SEXP _evgam_gev2spd12(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP wmatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -1078,16 +1082,17 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< arma::sp_mat >::type X2(X2SEXP);
     Rcpp::traits::input_parameter< arma::sp_mat >::type X3(X3SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type wmat(wmatSEXP);
     Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
     Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
     Rcpp::traits::input_parameter< arma::ivec >::type nhere(nhereSEXP);
-    rcpp_result_gen = Rcpp::wrap(gev2spd12(pars, X1, X2, X3, ymat, dupid, dcate, nhere));
+    rcpp_result_gen = Rcpp::wrap(gev2spd12(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere));
     return rcpp_result_gen;
 END_RCPP
 }
 // gev2spd34
-arma::mat gev2spd34(Rcpp::List pars, arma::sp_mat X1, arma::sp_mat X2, arma::sp_mat X3, arma::mat ymat, arma::uvec dupid, int dcate, arma::ivec nhere);
-RcppExport SEXP _evgam_gev2spd34(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
+arma::mat gev2spd34(Rcpp::List pars, arma::sp_mat X1, arma::sp_mat X2, arma::sp_mat X3, arma::mat ymat, arma::mat wmat, arma::uvec dupid, int dcate, arma::ivec nhere);
+RcppExport SEXP _evgam_gev2spd34(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP wmatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -1096,10 +1101,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< arma::sp_mat >::type X2(X2SEXP);
     Rcpp::traits::input_parameter< arma::sp_mat >::type X3(X3SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type wmat(wmatSEXP);
     Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
     Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
     Rcpp::traits::input_parameter< arma::ivec >::type nhere(nhereSEXP);
-    rcpp_result_gen = Rcpp::wrap(gev2spd34(pars, X1, X2, X3, ymat, dupid, dcate, nhere));
+    rcpp_result_gen = Rcpp::wrap(gev2spd34(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1384,8 +1390,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // gpd2d0
-double gpd2d0(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat ymat, arma::uvec dupid, int dcate, arma::ivec nhere);
-RcppExport SEXP _evgam_gpd2d0(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
+double gpd2d0(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat ymat, arma::mat wmat, arma::uvec dupid, int dcate, arma::ivec nhere);
+RcppExport SEXP _evgam_gpd2d0(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP ymatSEXP, SEXP wmatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -1393,16 +1399,17 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< arma::mat >::type X1(X1SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type wmat(wmatSEXP);
     Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
     Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
     Rcpp::traits::input_parameter< arma::ivec >::type nhere(nhereSEXP);
-    rcpp_result_gen = Rcpp::wrap(gpd2d0(pars, X1, X2, ymat, dupid, dcate, nhere));
+    rcpp_result_gen = Rcpp::wrap(gpd2d0(pars, X1, X2, ymat, wmat, dupid, dcate, nhere));
     return rcpp_result_gen;
 END_RCPP
 }
 // gpd2d12
-arma::mat gpd2d12(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat ymat, arma::uvec dupid, int dcate, arma::ivec nhere);
-RcppExport SEXP _evgam_gpd2d12(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
+arma::mat gpd2d12(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat ymat, arma::mat wmat, arma::uvec dupid, int dcate, arma::ivec nhere);
+RcppExport SEXP _evgam_gpd2d12(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP ymatSEXP, SEXP wmatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -1410,16 +1417,17 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< arma::mat >::type X1(X1SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type wmat(wmatSEXP);
     Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
     Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
     Rcpp::traits::input_parameter< arma::ivec >::type nhere(nhereSEXP);
-    rcpp_result_gen = Rcpp::wrap(gpd2d12(pars, X1, X2, ymat, dupid, dcate, nhere));
+    rcpp_result_gen = Rcpp::wrap(gpd2d12(pars, X1, X2, ymat, wmat, dupid, dcate, nhere));
     return rcpp_result_gen;
 END_RCPP
 }
 // gpd2d34
-arma::mat gpd2d34(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat ymat, arma::uvec dupid, int dcate, arma::ivec nhere);
-RcppExport SEXP _evgam_gpd2d34(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
+arma::mat gpd2d34(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat ymat, arma::mat wmat, arma::uvec dupid, int dcate, arma::ivec nhere);
+RcppExport SEXP _evgam_gpd2d34(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP ymatSEXP, SEXP wmatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -1427,10 +1435,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< arma::mat >::type X1(X1SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
     Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type wmat(wmatSEXP);
     Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
     Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
     Rcpp::traits::input_parameter< arma::ivec >::type nhere(nhereSEXP);
-    rcpp_result_gen = Rcpp::wrap(gpd2d34(pars, X1, X2, ymat, dupid, dcate, nhere));
+    rcpp_result_gen = Rcpp::wrap(gpd2d34(pars, X1, X2, ymat, wmat, dupid, dcate, nhere));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -2712,60 +2721,6 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// rlargecd0
-double rlargecd0(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::uvec dupid, int dcate, int drop);
-RcppExport SEXP _evgam_rlargecd0(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP dropSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< Rcpp::List >::type pars(parsSEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type X1(X1SEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type X3(X3SEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
-    Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
-    Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
-    Rcpp::traits::input_parameter< int >::type drop(dropSEXP);
-    rcpp_result_gen = Rcpp::wrap(rlargecd0(pars, X1, X2, X3, ymat, dupid, dcate, drop));
-    return rcpp_result_gen;
-END_RCPP
-}
-// rlargecd12
-arma::mat rlargecd12(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::uvec dupid, int dcate, int drop);
-RcppExport SEXP _evgam_rlargecd12(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP dropSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< Rcpp::List >::type pars(parsSEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type X1(X1SEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type X3(X3SEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
-    Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
-    Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
-    Rcpp::traits::input_parameter< int >::type drop(dropSEXP);
-    rcpp_result_gen = Rcpp::wrap(rlargecd12(pars, X1, X2, X3, ymat, dupid, dcate, drop));
-    return rcpp_result_gen;
-END_RCPP
-}
-// rlargecd34
-arma::mat rlargecd34(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::uvec dupid, int dcate, int drop);
-RcppExport SEXP _evgam_rlargecd34(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP dropSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< Rcpp::List >::type pars(parsSEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type X1(X1SEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type X3(X3SEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
-    Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
-    Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
-    Rcpp::traits::input_parameter< int >::type drop(dropSEXP);
-    rcpp_result_gen = Rcpp::wrap(rlargecd34(pars, X1, X2, X3, ymat, dupid, dcate, drop));
-    return rcpp_result_gen;
-END_RCPP
-}
 // weib3d0
 double weib3d0(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::uvec dupid, int dcate, arma::ivec nhere);
 RcppExport SEXP _evgam_weib3d0(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
@@ -2927,12 +2882,12 @@ static const R_CallMethodDef CallEntries[] = {
     {"_evgam_gaussd0", (DL_FUNC) &_evgam_gaussd0, 6},
     {"_evgam_gaussd12", (DL_FUNC) &_evgam_gaussd12, 6},
     {"_evgam_gaussd34", (DL_FUNC) &_evgam_gaussd34, 6},
-    {"_evgam_gev2d0", (DL_FUNC) &_evgam_gev2d0, 8},
-    {"_evgam_gev2d12", (DL_FUNC) &_evgam_gev2d12, 8},
-    {"_evgam_gev2d34", (DL_FUNC) &_evgam_gev2d34, 8},
-    {"_evgam_gev2spd0", (DL_FUNC) &_evgam_gev2spd0, 8},
-    {"_evgam_gev2spd12", (DL_FUNC) &_evgam_gev2spd12, 8},
-    {"_evgam_gev2spd34", (DL_FUNC) &_evgam_gev2spd34, 8},
+    {"_evgam_gev2d0", (DL_FUNC) &_evgam_gev2d0, 9},
+    {"_evgam_gev2d12", (DL_FUNC) &_evgam_gev2d12, 9},
+    {"_evgam_gev2d34", (DL_FUNC) &_evgam_gev2d34, 9},
+    {"_evgam_gev2spd0", (DL_FUNC) &_evgam_gev2spd0, 9},
+    {"_evgam_gev2spd12", (DL_FUNC) &_evgam_gev2spd12, 9},
+    {"_evgam_gev2spd34", (DL_FUNC) &_evgam_gev2spd34, 9},
     {"_evgam_gevd0", (DL_FUNC) &_evgam_gevd0, 7},
     {"_evgam_gevd12", (DL_FUNC) &_evgam_gevd12, 7},
     {"_evgam_gevd34", (DL_FUNC) &_evgam_gevd34, 7},
@@ -2951,9 +2906,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_evgam_gevrd0", (DL_FUNC) &_evgam_gevrd0, 8},
     {"_evgam_gevrd12", (DL_FUNC) &_evgam_gevrd12, 8},
     {"_evgam_gevrd34", (DL_FUNC) &_evgam_gevrd34, 8},
-    {"_evgam_gpd2d0", (DL_FUNC) &_evgam_gpd2d0, 7},
-    {"_evgam_gpd2d12", (DL_FUNC) &_evgam_gpd2d12, 7},
-    {"_evgam_gpd2d34", (DL_FUNC) &_evgam_gpd2d34, 7},
+    {"_evgam_gpd2d0", (DL_FUNC) &_evgam_gpd2d0, 8},
+    {"_evgam_gpd2d12", (DL_FUNC) &_evgam_gpd2d12, 8},
+    {"_evgam_gpd2d34", (DL_FUNC) &_evgam_gpd2d34, 8},
     {"_evgam_gpdd0", (DL_FUNC) &_evgam_gpdd0, 6},
     {"_evgam_gpdd12", (DL_FUNC) &_evgam_gpdd12, 6},
     {"_evgam_gpdd34", (DL_FUNC) &_evgam_gpdd34, 6},
@@ -3027,9 +2982,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"_evgam_rlarged0", (DL_FUNC) &_evgam_rlarged0, 7},
     {"_evgam_rlarged12", (DL_FUNC) &_evgam_rlarged12, 7},
     {"_evgam_rlarged34", (DL_FUNC) &_evgam_rlarged34, 7},
-    {"_evgam_rlargecd0", (DL_FUNC) &_evgam_rlargecd0, 8},
-    {"_evgam_rlargecd12", (DL_FUNC) &_evgam_rlargecd12, 8},
-    {"_evgam_rlargecd34", (DL_FUNC) &_evgam_rlargecd34, 8},
     {"_evgam_weib3d0", (DL_FUNC) &_evgam_weib3d0, 8},
     {"_evgam_weib3d12", (DL_FUNC) &_evgam_weib3d12, 8},
     {"_evgam_weib3d34", (DL_FUNC) &_evgam_weib3d34, 8},

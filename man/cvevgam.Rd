@@ -10,15 +10,27 @@ cvevgam(
   family = "gev",
   folds = 5,
   ratio = NULL,
+  train = NULL,
   group = NULL,
   rho0 = NULL,
   rho0.offset = 0,
   seed = NULL,
   sp.exponent = 0,
   Vrho = FALSE,
+  Vrho.tol = 0.001,
+  Vrho.maxsd = NULL,
+  gradtol = 0.05,
+  restarts = 1,
+  inner.itlim = 1000,
+  inner.gradtol = NULL,
+  approx = c("exact", "onestep", "quadratic"),
+  nsteps = 1,
+  fd.eps = 0.001,
+  holdout = c("weights", "subset"),
+  holdout.weight = 0.01,
+  init.hessian = c("scaled", "identity", "full"),
   sandwich = FALSE,
   outer.control = list(),
-  check.grad = FALSE,
   trace = 0,
   ...
 )
@@ -31,7 +43,19 @@ the number of random training/validation splits; defaults to 5}
 
 \item{ratio}{a scalar giving the ratio of training to validation data, e.g.
 \code{4} for 80/20 splits; defaults to \code{NULL}, giving K-fold
-cross-validation with \code{folds} folds}
+cross-validation with \code{folds} folds. With \code{ratio}, each of the
+\code{folds} splits independently assigns a random proportion
+\code{ratio / (1 + ratio)} of the units (rows, or \code{group} values)
+to training, and the rest to validation (repeated random subsampling, or
+Monte Carlo cross-validation; Arlot & Celisse, 2010)}
+
+\item{train}{user-specified training data: either a single vector, giving
+one split, or a list of vectors, giving one split per element. Each
+vector is either a logical vector of length \code{nrow(data)}, or row
+numbers of \code{data}, identifying its training rows; all other rows
+are its validation rows. Defaults to \code{NULL}; if supplied,
+\code{folds}, \code{ratio} and \code{seed} are ignored for forming
+splits}
 
 \item{group}{a character string naming a variable in \code{data} whose
 values are kept together when splitting, e.g. \code{"year"}, so that
@@ -57,16 +81,80 @@ adjustment); 1/5 is the asymptotic rate for second-derivative penalties}
 \item{Vrho}{logical: should an approximate variance for the selected log
 smoothing parameters be estimated? Defaults to \code{FALSE}; see Details}
 
+\item{Vrho.tol}{a scalar: eigenvalues of the criterion's Hessian below
+\code{Vrho.tol} times the largest are raised to that value before
+inversion, which bounds \eqn{V_\rho} where the criterion is nearly flat;
+defaults to 1e-3; see Details}
+
+\item{Vrho.maxsd}{\code{NULL} (default) or a scalar: if given, the
+standard deviation of each log smoothing parameter from \eqn{V_\rho} is
+capped at \code{Vrho.maxsd}, keeping their correlations; see Details}
+
+\item{gradtol}{a scalar: the outer optimisation is considered converged if
+the largest absolute element of the criterion's gradient is at most
+\code{gradtol}; defaults to 5e-2. If it is not, BFGS is restarted (see
+\code{restarts}), and if it still is not, a warning is given and
+\eqn{V_\rho} is not computed}
+
+\item{restarts}{an integer: the maximum number of times BFGS is restarted,
+with a fresh Hessian approximation, from its last point, if it stops with
+gradient above \code{gradtol}; defaults to 1}
+
+\item{inner.itlim}{an integer: the iteration limit for retried inner
+(penalised Newton) fits of a split, used when a fit warm-started from the
+previous coefficients fails or does not converge; defaults to 1000; see
+Details}
+
+\item{inner.gradtol}{\code{NULL} (default) or a scalar: the gradient
+tolerance for the splits' inner fits; \code{NULL} uses that of
+\code{evgam.control()$inner} divided by 100, so that the criterion is
+less noisy; inner fits are judged converged when their largest absolute
+gradient is below it}
+
+\item{approx}{\code{"exact"} (default), \code{"onestep"} or
+\code{"quadratic"}: whether each split's training fit is found exactly,
+by refitting, or approximated by \code{nsteps} Newton steps from the fit
+to all data, as in neighbourhood cross-validation, or by one Newton step
+with the validation loss replaced by its quadratic approximation about
+the fit to all data, as in Wood's (2026) QNCV; see Details}
+
+\item{nsteps}{a positive integer: the number of Newton steps for
+\code{approx = "onestep"}; defaults to 1; \code{approx = "quadratic"}
+always takes one step}
+
+\item{fd.eps}{a scalar: the step in the log smoothing parameters for the
+central-difference gradient of the criterion with \code{approx =
+"onestep"}; defaults to 1e-3}
+
+\item{holdout}{\code{"weights"} or \code{"subset"}: whether each split's
+training fit uses all rows, with the validation rows' weights reduced to
+\code{holdout.weight}, or only its training rows; see Details.
+\code{"weights"} needs a family whose likelihood uses weights (currently
+\code{"gev2"} and \code{"gpd2"}), and is the default for them;
+\code{"subset"} is the default otherwise}
+
+\item{holdout.weight}{with \code{holdout = "weights"}, the weight, relative
+to their own, given to validation rows in each training fit; defaults to
+1e-2. With 0, validation rows only constrain the training fit to keep
+them within the support; see Details}
+
+\item{init.hessian}{the outer BFGS iterations' starting inverse Hessian
+approximation: \code{"scaled"} (default), the identity scaled by
+\eqn{s^T y / y^T y} before the first update (Nocedal & Wright, 2006,
+eq. 6.20); \code{"identity"}, the identity, as for \link{evgam}; or,
+with \code{approx = "exact"}, \code{"full"}, the inverse of the
+criterion's Hessian, found by central differences of its gradient, which
+costs \eqn{2 \times} (number of smoothing parameters) evaluations of
+the criterion and its gradient at the start, and at each restart}
+
 \item{sandwich}{\code{FALSE} (default), \code{TRUE} or a character string
 giving \code{type} for \link{evgam_sandwich}, which is then applied to the
 final fit with clusters given by \code{group}; \code{TRUE} means
 \code{"magnitude"}}
 
 \item{outer.control}{a list of control parameters for the outer (BFGS)
-iterations, overriding those of \code{evgam.control()$outer}}
-
-\item{check.grad}{logical: should the analytic gradient of the criterion be
-compared with central finite differences at \code{rho0}? Defaults to \code{FALSE}}
+iterations, overriding those of \code{evgam.control()$outer}, except
+their gradient tolerance, which is \code{gradtol}}
 
 \item{trace}{an integer: \code{trace > 0} reports outer iterations; defaults to 0}
 
@@ -75,8 +163,10 @@ compared with central finite differences at \code{rho0}? Defaults to \code{FALSE
 \value{
 An object of class \code{evgam} with an additional component
   \code{cv} containing the selected log smoothing parameters, the
-  cross-validation criterion and its gradient, the splits used, the
-  outer iteration report and, if requested, \code{Vrho}.
+  cross-validation criterion and its gradient, whether the optimisation
+  converged and how many restarts it used, the splits used, the outer
+  iteration report and, if requested and the optimisation converged,
+  \code{Vrho}.
 }
 \description{
 Function \code{cvevgam} chooses smoothing parameters for an \code{evgam}
@@ -89,7 +179,19 @@ with the selected smoothing parameters.
 Each split's training model is set up once, with \link{evgam}, so its basis,
 penalties and validation design matrices are fixed. Subsequent evaluations
 of the criterion only re-run the penalised inner Newton iterations, each
-starting from the previous accepted coefficients for that split.
+starting from the previous accepted coefficients for that split. If such a
+fit fails or does not converge, it is continued from where it got to with
+iteration limit \code{inner.itlim}. Splits still unconverged are then
+refitted from the average of the other splits' converged coefficients at
+the same smoothing parameters, which is close to a fit to all data, and
+then from their own initial coefficients; of these attempts, a converged
+fit with the lowest penalised negative log-likelihood is kept. The criterion's
+gradient assumes each split's coefficients are at their penalised optimum,
+so the number of inner fits that did not converge at the selected
+smoothing parameters, and over all evaluations, are returned in
+\code{cv$inner}, with each split's largest absolute inner gradient at the
+selected smoothing parameters, and a warning is given if any did not converge at the
+selected smoothing parameters.
 
 With \code{Vrho = TRUE} the selected log smoothing parameters are treated as
 an M-estimator: the criterion's gradient is decomposed into contributions
@@ -100,6 +202,117 @@ each row if \code{group = NULL}), giving
 of its analytic gradient. This is approximate: it treats the \eqn{\psi_u}
 as independent, ignoring that units in the same validation set share a
 training fit.
+
+The outer BFGS iterations accept a step that reduces the criterion even if
+it fails the curvature condition for updating the inverse Hessian
+approximation, skipping the update; and if they would otherwise stop
+with gradient above \code{gradtol}, they reset the approximation to a
+scaled identity and continue, up to five times. The number of resets and
+skipped updates are returned in \code{cv$optim}.
+
+This approximation assumes the selected log smoothing parameters are a
+stationary point of the criterion. The outer BFGS iterations can stop
+short of one, typically on a nearly flat ridge as a smoothing parameter
+approaches the "completely smooth" edge of its range. If, at the end, the
+largest absolute gradient exceeds \code{gradtol}, BFGS is restarted from
+its last point, up to \code{restarts} times, and the best point is kept.
+If the gradient still exceeds \code{gradtol}, a warning is given and
+\eqn{V_\rho} is not computed, as it would be unreliable and can be
+arbitrarily large. Whether the optimisation converged, and how many
+restarts were used, are returned as \code{cv$converged} and
+\code{cv$restarts}.
+
+\eqn{H_{cv}^{-1}} is formed from the eigen-decomposition of \eqn{H_{cv}},
+with eigenvalues below \code{Vrho.tol} times the largest raised to that
+value. Directions in which the criterion is nearly flat then contribute a
+bounded amount to \eqn{V_\rho}, rather than an arbitrarily large one. The
+number of eigenvalues raised is returned as \code{cv$Vrho_dropped}. If
+\code{Vrho.maxsd} is given, any log smoothing parameter whose standard
+deviation exceeds it has its row and column of \eqn{V_\rho} scaled down so
+that it equals \code{Vrho.maxsd}; the number scaled is returned as
+\code{cv$Vrho_scaled}.
+
+With \code{approx = "onestep"}, each evaluation of the criterion fits the
+model to all data once, and approximates each split's training fit by
+\code{nsteps} Newton steps on its training objective from the full fit,
+as in neighbourhood cross-validation (Wood, 2026); the first is
+\eqn{\hat\beta + (H - H_v)^{-1} g_v}, with \eqn{H} the penalised Hessian of
+the full fit and \eqn{g_v} and \eqn{H_v} the gradient and Hessian of the
+validation rows' negative log-likelihood. Each step is halved until the
+training and validation negative log-likelihoods are finite, i.e. no
+observation is outside the distribution's support, and later steps must
+also not increase the training objective, beyond rounding; steps stop
+early once the training gradient is below the inner gradient tolerance
+(\code{inner.gradtol}), so a large \code{nsteps} costs little more than
+the steps needed to converge. This is much cheaper than
+refitting when there are many splits, e.g. one per year with \code{folds}
+equal to the number of years, and is most accurate when each split's
+validation data are a small part of the data. The criterion's gradient is
+then found by central differences, \eqn{V_\rho} isn't available, and the
+numbers of halved steps, splits with no valid step, failed solves, and
+splits whose steps stopped early on convergence are returned as
+\code{cv$linesearch}.
+
+With \code{approx = "quadratic"}, each split's leave-out coefficients are
+approximated by one Newton step from the fit to all data, as above but
+without step halving, and each validation row's negative log-likelihood is
+replaced by its second-order Taylor expansion about the fit to all data,
+\eqn{l_v(\hat\beta) + g_v^T\delta + \delta^T H_v \delta / 2}, with
+\eqn{\delta} the step. This is Wood's (2026) quadratic approximation: it
+is always finite, even where the step would put validation data outside
+the distribution's support, and smooth in the smoothing parameters, but it
+is no longer the validation likelihood. As with \code{"onestep"}, the
+criterion's gradient is by central differences and \eqn{V_\rho} isn't
+available; \code{holdout} is ignored. The number of evaluations of a
+split at which the step put validation data outside the support, i.e. at
+which the exact one-step criterion would have been infinite, is returned
+as \code{cv$linesearch["outside_support"]}.
+
+With \code{holdout = "weights"}, each training fit uses all rows, with
+the validation rows' weights multiplied by \code{holdout.weight}, a small
+\eqn{\epsilon}, and the validation criterion uses all rows with the
+training rows' weights set to zero. Where the distribution's support
+depends on its parameters (e.g. a GEV or GPD endpoint), a training fit to
+the training rows alone can exclude validation data, whose likelihood is
+then zero, so the criterion is infinite. The validation rows' log-likelihood
+tends to \eqn{-\infty} at the boundary of the support (for the GEV and GPD
+with shape above -1), so \eqn{\epsilon} times it acts as a log-barrier:
+the training fit keeps the validation data inside the support, and,
+where they're not near its boundary, differs from the fit to the training
+rows alone by \eqn{O(\epsilon)}. Each training fit is then a stationary
+point, the criterion is finite and smooth in the smoothing parameters, and
+its gradient is as for \code{"subset"}, with the training Hessian
+including the validation rows' \eqn{\epsilon}-weighted contribution. As
+\eqn{\epsilon \to 0}, the training fit tends to the training-rows fit
+constrained to keep all data within the support. With \code{holdout.weight
+= 0}, that constraint is imposed directly: where it binds, the training fit
+is at the boundary rather than a stationary point, such fits are reported
+as not converged in \code{cv$inner}, and the criterion's gradient there is
+wrong, so the outer iterations may not converge. A validation point that
+the barrier keeps inside the support sits at a distance from its boundary
+roughly proportional to \eqn{\epsilon}, so its contribution to the
+criterion is roughly capped at a multiple of \eqn{-\log\epsilon}, and the
+barrier's curvature grows like \eqn{1/\epsilon}: smaller \eqn{\epsilon}
+gives a criterion with sharper kinks, as points move into and out of that
+state, and worse-conditioned training fits, while larger \eqn{\epsilon}
+lets the validation rows contribute more to the training fits. The
+default, 1e-2, balanced these in simulations with GEV and GPD shape -0.4:
+the outer optimization converged as often as with 1e-3 and 1e-4, training
+fits converged more readily, and estimates were as accurate or slightly
+more accurate. Where the
+support constraint didn't bind, small weights gave the same estimates as
+\code{holdout = "subset"}. Fits use all rows, so
+each costs about as much as a fit to all data. With \code{approx =
+"onestep"} or \code{"quadratic"}, \code{holdout} is ignored: every step is
+already checked against all rows' support.
+
+Splits are formed in one of three ways: K-fold cross-validation, in which
+units are assigned at random to \code{folds} folds, each held out in turn
+(the default); repeated random splits, with \code{ratio}; or splits given
+by the user, with \code{train}. If \code{group} is supplied with
+\code{train}, a warning is given if any value of \code{group} has rows in
+both the training and validation data of a split, as dependent data would
+then be split between them.
 }
 \examples{
 
@@ -115,8 +328,28 @@ m_cv <- cvevgam(fmla_gev2, COprcp_gev, family="gev2", folds=5, group="year",
 m_cv$cv$rho
 m_cv$sandwich$k
 
+## ten random 80/20 splits of years
+m_cv2 <- cvevgam(fmla_gev2, COprcp_gev, family="gev2", folds=10, ratio=4,
+                 group="year", seed=1)
+
+## user-specified splits: train on all but one decade, for each decade
+decade <- substr(COprcp_gev$year, 1, 3)
+train <- lapply(unique(decade), function(d) decade != d)
+m_cv3 <- cvevgam(fmla_gev2, COprcp_gev, family="gev2", train=train,
+                 group="year")
+
 }
 
+}
+\references{
+Nocedal, J., & Wright, S. J. (2006). Numerical Optimization (2nd ed.).
+Springer.
+
+Wood, S. N. (2026). On neighbourhood cross validation. Statistical
+Science, 41(4), 827-846.
+
+Arlot, S., & Celisse, A. (2010). A survey of cross-validation procedures
+for model selection. Statistics Surveys, 4, 40-79.
 }
 \seealso{
 \link{evgam}, \link{evgam_sandwich}

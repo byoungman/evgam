@@ -1,3 +1,31 @@
+## evgam 1.0.4
+
+### Changes
+
+* `cvevgam()`, by default for families whose likelihood uses observation weights (currently `gev2` and `gpd2`), now fits each training set with all rows, giving the validation rows a small weight, `holdout.weight` (default 1e-2), through `holdout = "weights"`. Their log-likelihood then acts as a log-barrier that keeps validation data within the support of each training fit, so that the criterion stays finite and smooth where a fit to the training rows alone would exclude validation data, e.g. beyond a GEV or GPD endpoint. `holdout = "subset"` fits the training rows alone, as before.
+
+* `cvevgam()` gains `approx`. With `approx = "onestep"`, each training fit is approximated by `nsteps` Newton steps from the fit to all data, as in neighbourhood cross-validation (Wood, 2026), with step halving to keep all observations within the distribution's support, and the criterion's gradient is found by central differences (step `fd.eps`); this makes many splits, e.g. one per year, cheap. With `approx = "quadratic"`, one Newton step is taken without step halving, and each validation negative log-likelihood is replaced by its quadratic approximation about the fit to all data, as in Wood's (2026) QNCV, which is always finite. Counts of halved steps, and of steps that put validation data outside the support, are returned in `cv$linesearch`. The default, `approx = "exact"`, refits each training set.
+
+* `cvevgam()` gains `train`, for splits given by the user as training rows, and `rho0.offset`, which is added to the REML log smoothing parameters to give the starting values; positive values start from smoother fits, which can help avoid a criterion that is not finite at the start for distributions with bounded support.
+
+* `cvevgam()`'s inner fits are warm-started; a fit that fails or doesn't converge is continued with more iterations (`inner.itlim`), and then refitted from the average of the other splits' coefficients and from its initial coefficients. Inner fits use a tighter gradient tolerance than REML (`inner.gradtol`) and are judged converged by their final gradient. The numbers of unconverged inner fits are returned in `cv$inner`, with a warning if any remain at the selected smoothing parameters.
+
+* `cvevgam()`'s outer BFGS iterations keep descent steps that fail the curvature condition, skipping the update, and reset the inverse Hessian approximation rather than stopping while the gradient is above `gradtol` (reported in `cv$optim`). If they still stop with gradient above `gradtol`, they are restarted from their last point, up to `restarts` times; whether they converged is returned as `cv$converged`. Their starting inverse Hessian approximation, `init.hessian`, is by default the identity scaled before the first update by s'y / y'y (Nocedal and Wright, 2006, eq. 6.20), and can instead be the identity, as for `evgam()`, or, with exact training fits, the inverse of the criterion's Hessian, found by central differences of its gradient. The default `gradtol` is 5e-2. These safeguards are internal options of the optimizer, which are off for `evgam()`.
+
+* `cvevgam(..., Vrho = TRUE)` now only computes the approximate variance of the log smoothing parameters if the optimization converged; near-flat directions of the criterion contribute a bounded amount (`Vrho.tol`), and each log smoothing parameter's standard deviation can be capped (`Vrho.maxsd`).
+
+* `cvevgam()`'s argument `sandwich` can now give the `type` for `evgam_sandwich()`. Its argument `check.grad` has been removed.
+
+* `evgam_sandwich()` gains `type = "jackknife"`, which replaces `Vp` by a one-step leave-one-cluster-out jackknife (CR3-type) covariance matrix, reducing the downward bias of the sandwich with few clusters, and `type = "cvjackknife"`, which instead evaluates each cluster's score at its leave-out coefficients and agrees with `"jackknife"` to first order. With `bias = TRUE`, an allowance for smoothing bias, the difference between the Bayesian and frequentist covariance matrices, is added; with `bias = "scaled"`, it is multiplied by the ratio of the traces of the robust and frequentist covariance matrices, as in Wood (2026).
+
+* For `family = "gev2"` and `family = "gpd2"`, `args$weights` gives observation weights, which `cvevgam()` and `evgam_sandwich()` carry into the training, validation and jackknife likelihoods.
+
+* If REML's inner fit doesn't converge, it is now continued from where it got to, via `nlminb()` if possible, and then with more Newton iterations, and fits that fail are caught.
+
+### Bug fixes
+
+* Fixed the inner Newton iterations returning the gradient, Hessian and its Cholesky factor from their starting point rather than from the solution: arithmetic on the coefficients copied the Newton step's attributes onto them. The REML criterion's log-determinant term was therefore evaluated at the starting coefficients, which could stop the outer iterations early, and `trace` reported the starting gradient as the inner gradient.
+
 ## evgam 1.0.3
 
 ### Changes

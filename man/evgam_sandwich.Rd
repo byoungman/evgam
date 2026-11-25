@@ -4,7 +4,13 @@
 \alias{evgam_sandwich}
 \title{Cluster-robust (sandwich) variance adjustment for a fitted \code{evgam} object}
 \usage{
-evgam_sandwich(object, id = NULL, type = c("magnitude", "full"), Vrho = NULL)
+evgam_sandwich(
+  object,
+  id = NULL,
+  type = c("magnitude", "full", "jackknife", "cvjackknife"),
+  Vrho = NULL,
+  bias = FALSE
+)
 }
 \arguments{
 \item{object}{a fitted \code{evgam} object}
@@ -16,12 +22,22 @@ case \code{object$cv$group} is used if \code{object} came from
 
 \item{type}{a character string: \code{"magnitude"} (default) scales the
 variance by a single factor; \code{"full"} gives the sandwich
-\eqn{H^{-1} J H^{-1}}; see Details}
+\eqn{H^{-1} J H^{-1}}; \code{"jackknife"} gives a one-step
+leave-one-cluster-out jackknife (CR3-type) covariance;
+\code{"cvjackknife"} gives the same with each cluster's score evaluated
+at its leave-out coefficients; see Details}
 
 \item{Vrho}{a matrix giving the variance of the log smoothing parameters,
 one row/column per smoothing parameter (i.e. \code{length(rho0)} in
 \link{cvevgam}); defaults to \code{NULL}, in which case
 \code{object$cv$Vrho} is used if present}
+
+\item{bias}{\code{FALSE} (default), \code{TRUE} or \code{"scaled"}: should
+a smoothing bias allowance, \eqn{H^{-1} S_\lambda H^{-1}}, be added to
+the covariance, and, with \code{"scaled"}, multiplied by
+\eqn{\alpha = \max\{\mathrm{tr}(\hat V) / \mathrm{tr}(V_f), 1\}}, as in
+Wood (2026)? Only for \code{type = "full"} or \code{"jackknife"}. See
+Details}
 }
 \value{
 The \code{evgam} object with \code{Vp}, \code{Vc}, \code{Vlsp} and
@@ -52,6 +68,57 @@ With \code{type = "full"} the covariance is \eqn{H^{-1} J H^{-1}}, which is
 rank-deficient when there are fewer clusters than coefficients, and
 doesn't account for smoothing bias.
 
+With \code{type = "jackknife"} the covariance is
+\deqn{\frac{N - 1}{N} \sum_{c=1}^N (\delta_c - \bar\delta)(\delta_c - \bar\delta)^T,
+\qquad \delta_c = (H - H_{0,c})^{-1} g_c,}
+where \eqn{g_c} and \eqn{H_{0,c}} are cluster \eqn{c}'s contributions to
+the score and to \eqn{H_0}, so that \eqn{\delta_c} is a one Newton step
+approximation to the change in the estimates when cluster \eqn{c} is
+removed, with smoothing parameters fixed. This is the analogue of the CR3
+cluster-robust covariance of linear regression (Bell & McCaffrey, 2002).
+Using \eqn{H - H_{0,c}} rather than \eqn{H} inflates each cluster's
+contribution according to its leverage, which reduces the downward bias of
+\code{type = "full"} when there are few clusters, or clusters with high
+leverage. It needs one extra Hessian evaluation and one inversion per
+cluster, and the same caveats as for \code{type = "full"} apply.
+
+With \code{type = "cvjackknife"}, \eqn{\delta_c} is replaced by
+\eqn{H^{-1} g_c(\hat\beta_{-c})}, cluster \eqn{c}'s score evaluated at its
+one-step leave-out coefficients \eqn{\hat\beta_{-c} = \hat\beta + \delta_c},
+i.e. a cross-validated score, analogous to Wood's (2026) inflation of
+perturbations by cross-validated residuals. To first order in
+\eqn{\delta_c} the two are equal, since
+\eqn{g_c(\hat\beta_{-c}) \approx H (H - H_{0,c})^{-1} g_c}, so they differ only where
+the log-likelihood is far from quadratic over the leave-out change, e.g.
+for extreme quantiles. If a cluster's score isn't finite at its leave-out
+coefficients (e.g. outside the support), its score at \eqn{\hat\beta} is
+used; the number of such clusters is returned as \code{sandwich$cv_fail}.
+
+With \code{bias = TRUE}, \eqn{H^{-1} S_\lambda H^{-1}} is added to the
+\code{"full"} or \code{"jackknife"} covariance. This is the difference
+between the Bayesian covariance, \eqn{H^{-1}}, and the frequentist
+covariance under independence, \eqn{H^{-1} H_0 H^{-1}}, and is what gives
+Bayesian intervals for smooths close to nominal coverage averaged across
+the function, despite smoothing bias (Nychka, 1988; Marra & Wood, 2012).
+The cluster-robust covariance accounts for dependence but, without this
+term, not for smoothing bias, so intervals tend to under-cover where the
+function has sharp features. Like Bayesian intervals, the allowance
+targets coverage averaged across the function rather than pointwise
+coverage: sharp peaks may still under-cover slightly, and flat regions
+over-cover. With \code{type = "magnitude"}, \eqn{H^{-1} / k} already includes
+a scaled version of this term.
+
+With \code{bias = "scaled"}, the allowance is multiplied by
+\eqn{\alpha = \max\{\mathrm{tr}(\hat V) / \mathrm{tr}(V_f), 1\}}, where
+\eqn{\hat V} is the \code{"full"} or \code{"jackknife"} covariance and
+\eqn{V_f = H^{-1} H_0 H^{-1}} the frequentist covariance under
+independence, so \eqn{\alpha} measures how much the dependence inflates
+the variance. This is the allowance used with neighbourhood
+cross-validation by Wood (2026), who calls \eqn{1 / \alpha} the learning
+rate. Under strong dependence \eqn{\alpha} can be large, and the scaled
+allowance correspondingly wider. \eqn{\alpha} is returned as
+\code{sandwich$bias_scale}.
+
 If \code{Vrho} is available, \code{Vc} additionally includes smoothing
 parameter uncertainty, as \eqn{V_p + (\partial\hat\beta/\partial\rho)
 V_\rho (\partial\hat\beta/\partial\rho)^T}.
@@ -70,13 +137,36 @@ m_gev2 <- evgam(fmla_gev2, data=COprcp_gev, family="gev")
 m_gev2_sw <- evgam_sandwich(m_gev2, id = "year", type = "full")
 ## ratio of sandwich to model-based standard errors
 range(sqrt(diag(m_gev2_sw$Vp) / diag(m_gev2$Vp)))
+## CR3-type jackknife, and its ratio to the full sandwich standard errors
+m_gev2_jk <- evgam_sandwich(m_gev2, id = "year", type = "jackknife")
+range(sqrt(diag(m_gev2_jk$Vp) / diag(m_gev2_sw$Vp)))
+## jackknife plus smoothing bias allowance
+m_gev2_jkb <- evgam_sandwich(m_gev2, id = "year", type = "jackknife", bias = TRUE)
+## with the allowance scaled as in Wood (2026)
+m_gev2_jks <- evgam_sandwich(m_gev2, id = "year", type = "jackknife", bias = "scaled")
+m_gev2_jks$sandwich$bias_scale
+range(sqrt(diag(m_gev2_jkb$Vp) / diag(m_gev2_jk$Vp)))
 
 }
 
 }
 \references{
+Wood, S. N. (2026). On neighbourhood cross validation. Statistical
+Science, 41(4), 827-846.
+
+Bell, R. M., & McCaffrey, D. F. (2002). Bias reduction in standard errors
+for linear regression with multi-stage samples. Survey Methodology, 28(2),
+169-181.
+
 Chandler, R. E., & Bate, S. (2007). Inference for clustered data
 using the independence loglikelihood. Biometrika, 94(1), 167-183.
+
+Marra, G., & Wood, S. N. (2012). Coverage properties of confidence
+intervals for generalized additive model components. Scandinavian Journal
+of Statistics, 39(1), 53-74.
+
+Nychka, D. (1988). Bayesian confidence intervals for smoothing splines.
+Journal of the American Statistical Association, 83(404), 1134-1143.
 }
 \seealso{
 \link{evgam}, \link{cvevgam}

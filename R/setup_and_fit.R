@@ -603,6 +603,25 @@
 
 ############ .setup.data ##########################
 
+## Observation weights for a family's likelihood functions, as a matrix the
+## same dimension as the response: from likdata$args$weights if given (a
+## matrix like the response, or a vector with one weight per row of it),
+## otherwise all 1. Used by the likelihood functions of families that
+## support weights (currently gev2 and gpd2), which pass it to C++ as wmat.
+.wmat <- function(likdata) {
+  y <- as.matrix(likdata$y)
+  w <- likdata$args$weights
+  if (is.null(w))
+    return(matrix(1, nrow(y), ncol(y)))
+  w <- as.matrix(w)
+  if (all(dim(w) == dim(y)))
+    return(w)
+  if (length(w) == nrow(y))
+    return(matrix(as.vector(w), nrow(y), ncol(y)))
+  stop("weights should be a vector with one element per row of the response, ",
+       "or a matrix the same dimension as the response")
+}
+
 .setup.data <- function(data, responsename, formula, family, nms, removeData, 
                         gpdargs, exiargs, aldargs, pp, knots, maxdata, maxspline, compact, sargs, 
                         outer, trace, gamma, bgevargs, sparse, args, ctrl, jitter) {
@@ -622,6 +641,25 @@
         stop(paste('Cannot find', responsename[i], "in `data' or `.GlobalEnv'"))
       }
     }
+  }
+
+  ## weights, as a column of data so that they're dropped and subsampled
+  ## with their rows below; a column name, or one row per row of data
+  if (!is.null(args$weights)) {
+    if (family %in% c("pp", "ppexi"))
+      stop("weights aren't currently supported for family = 'pp'")
+    w <- args$weights
+    if (is.character(w) && length(w) == 1) {
+      if (!(w %in% names(data)))
+        stop(paste0("weights column '", w, "' not in names(data)"))
+      w <- data[[w]]
+    }
+    w <- as.matrix(w)
+    if (nrow(w) != nrow(data))
+      stop("'weights' should have one row per row of 'data'")
+    if (any(!is.finite(w)) || any(w < 0))
+      stop("'weights' should be finite and non-negative")
+    data$.evgam_weights <- w
   }
 
   for (i in seq_along(responsename)) {
@@ -685,8 +723,12 @@
   lik.data$outer <- tolower(outer)
   lik.data$control <- ctrl
   lik.data$y <- as.matrix(data[,responsename, drop=FALSE])
-  if (is.null(lik.data$args$weights))
+  if (!is.null(data$.evgam_weights)) {
+    lik.data$args$weights <- as.matrix(data$.evgam_weights)
+    data$.evgam_weights <- NULL
+  } else {
     lik.data$args$weights <- 0 * lik.data$y + 1
+  }
   lik.data$Mp <- sum(unlist(sapply(gams, function(y) c(1, sapply(y$smooth, function(x) x$null.space.dim)))))
   lik.data$const <- .5 * lik.data$Mp * log(2 * pi)
   lik.data$nobs <- nrow(lik.data$y)

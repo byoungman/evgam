@@ -30,7 +30,10 @@
 #' @param sp a vector of fixed smoothing parameters
 #' @param gamma a total penalty adjustment, such that higher values (>1) give smoother overall fits; defaults to 1 (no adjustment)
 #' @param sparse logical: should matrices be coerced to be recognised as sparse? Defaults to \code{FALSE}
-#' @param args a list of arguments to supply to the likelihood. Default to none, which is \code{list()}
+#' @param args a list of arguments to supply to the likelihood. Default to none, which is \code{list()}.
+#'   For \code{family = "gev2"}, \code{args$weights} gives observation weights: a vector with one
+#'   element per row of \code{data}, a matrix with one row per row of \code{data} (for a matrix
+#'   response), or the name of a column of \code{data}
 #' @param jitter logical: should initial rho values be jittered before they're optimized? Defaults to \code{TRUE}
 #' 
 #' @details

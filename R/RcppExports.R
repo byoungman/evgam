@@ -238,28 +238,28 @@ gaussd34 <- function(pars, X1, X2, yvec, dupid, dcate) {
     .Call(`_evgam_gaussd34`, pars, X1, X2, yvec, dupid, dcate)
 }
 
-gev2d0 <- function(pars, X1, X2, X3, ymat, dupid, dcate, nhere) {
-    .Call(`_evgam_gev2d0`, pars, X1, X2, X3, ymat, dupid, dcate, nhere)
+gev2d0 <- function(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere) {
+    .Call(`_evgam_gev2d0`, pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere)
 }
 
-gev2d12 <- function(pars, X1, X2, X3, ymat, dupid, dcate, nhere) {
-    .Call(`_evgam_gev2d12`, pars, X1, X2, X3, ymat, dupid, dcate, nhere)
+gev2d12 <- function(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere) {
+    .Call(`_evgam_gev2d12`, pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere)
 }
 
-gev2d34 <- function(pars, X1, X2, X3, ymat, dupid, dcate, nhere) {
-    .Call(`_evgam_gev2d34`, pars, X1, X2, X3, ymat, dupid, dcate, nhere)
+gev2d34 <- function(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere) {
+    .Call(`_evgam_gev2d34`, pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere)
 }
 
-gev2spd0 <- function(pars, X1, X2, X3, ymat, dupid, dcate, nhere) {
-    .Call(`_evgam_gev2spd0`, pars, X1, X2, X3, ymat, dupid, dcate, nhere)
+gev2spd0 <- function(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere) {
+    .Call(`_evgam_gev2spd0`, pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere)
 }
 
-gev2spd12 <- function(pars, X1, X2, X3, ymat, dupid, dcate, nhere) {
-    .Call(`_evgam_gev2spd12`, pars, X1, X2, X3, ymat, dupid, dcate, nhere)
+gev2spd12 <- function(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere) {
+    .Call(`_evgam_gev2spd12`, pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere)
 }
 
-gev2spd34 <- function(pars, X1, X2, X3, ymat, dupid, dcate, nhere) {
-    .Call(`_evgam_gev2spd34`, pars, X1, X2, X3, ymat, dupid, dcate, nhere)
+gev2spd34 <- function(pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere) {
+    .Call(`_evgam_gev2spd34`, pars, X1, X2, X3, ymat, wmat, dupid, dcate, nhere)
 }
 
 gevd0 <- function(pars, X1, X2, X3, yvec, dupid, dcate) {
@@ -334,16 +334,16 @@ gevrd34 <- function(pars, X1, X2, X3, ymat, dupid, dcate, nhere) {
     .Call(`_evgam_gevrd34`, pars, X1, X2, X3, ymat, dupid, dcate, nhere)
 }
 
-gpd2d0 <- function(pars, X1, X2, ymat, dupid, dcate, nhere) {
-    .Call(`_evgam_gpd2d0`, pars, X1, X2, ymat, dupid, dcate, nhere)
+gpd2d0 <- function(pars, X1, X2, ymat, wmat, dupid, dcate, nhere) {
+    .Call(`_evgam_gpd2d0`, pars, X1, X2, ymat, wmat, dupid, dcate, nhere)
 }
 
-gpd2d12 <- function(pars, X1, X2, ymat, dupid, dcate, nhere) {
-    .Call(`_evgam_gpd2d12`, pars, X1, X2, ymat, dupid, dcate, nhere)
+gpd2d12 <- function(pars, X1, X2, ymat, wmat, dupid, dcate, nhere) {
+    .Call(`_evgam_gpd2d12`, pars, X1, X2, ymat, wmat, dupid, dcate, nhere)
 }
 
-gpd2d34 <- function(pars, X1, X2, ymat, dupid, dcate, nhere) {
-    .Call(`_evgam_gpd2d34`, pars, X1, X2, ymat, dupid, dcate, nhere)
+gpd2d34 <- function(pars, X1, X2, ymat, wmat, dupid, dcate, nhere) {
+    .Call(`_evgam_gpd2d34`, pars, X1, X2, ymat, wmat, dupid, dcate, nhere)
 }
 
 gpdd0 <- function(pars, X1, X2, yvec, dupid, dcate) {
@@ -636,18 +636,6 @@ rlarged12 <- function(pars, X1, X2, X3, ymat, dupid, dcate) {
 
 rlarged34 <- function(pars, X1, X2, X3, ymat, dupid, dcate) {
     .Call(`_evgam_rlarged34`, pars, X1, X2, X3, ymat, dupid, dcate)
-}
-
-rlargecd0 <- function(pars, X1, X2, X3, ymat, dupid, dcate, drop) {
-    .Call(`_evgam_rlargecd0`, pars, X1, X2, X3, ymat, dupid, dcate, drop)
-}
-
-rlargecd12 <- function(pars, X1, X2, X3, ymat, dupid, dcate, drop) {
-    .Call(`_evgam_rlargecd12`, pars, X1, X2, X3, ymat, dupid, dcate, drop)
-}
-
-rlargecd34 <- function(pars, X1, X2, X3, ymat, dupid, dcate, drop) {
-    .Call(`_evgam_rlargecd34`, pars, X1, X2, X3, ymat, dupid, dcate, drop)
 }
 
 weib3d0 <- function(pars, X1, X2, X3, ymat, dupid, dcate, nhere) {
