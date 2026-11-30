@@ -85,44 +85,6 @@
   out
 }
 
-.d1H0 <- function(dbeta, likdata, likfns) {
-
-X <- likdata$X
-idpars <- likdata$idpars
-CH <- likdata$CH
-
-nb <- nrow(dbeta$d1)
-nsp <- ncol(dbeta$d1)
-nX <- length(X)
-n <- nrow(X[[1]])
-
-ind <- .indices(nX)
-
-beta <- likdata$compmode + likdata$CH %*% (dbeta$d0 - likdata$compmode)
-
-GH <- likdata$k * likfns$d340(beta, likdata)
-
-dbeta$d1 <- CH %*% dbeta$d1
-
-d1H <- array(NA, c(nb, nb, nsp))
-
-for (i in 1:nX) {
-  for (j in 1:nX) {
-    bX <- matrix(NA, n, nb)
-    for (k in 1:nX)
-      bX[,idpars == k] <- X[[k]] * GH[,ind$i3[i, j, k]]
-    v <- bX %*% dbeta$d1
-    for (l in 1:nsp)
-      d1H[idpars == i, idpars == j, l] <- crossprod(X[[i]], v[,l] * X[[j]])
-  }
-}
-
-d1H <- lapply(1:nsp, function(i) crossprod(CH, d1H[, , i] %*% CH))
-
-list(d1=d1H, GH=GH)
-
-}
-
 .d2H0_eigen <- function(dbeta, likdata, likfns, H) {
 
 X <- likdata$X
@@ -139,17 +101,18 @@ ind <- .indices(nX)
 dbeta$d1 <- CH %*% dbeta$d1
 
 d1eta <- lapply(seq_len(nX), function(i) X[[i]] %*% dbeta$d1[idpars == i, , drop=FALSE])
-d2eta <- lapply(seq_len(nX), function(i) apply(dbeta$d2[idpars == i, , , drop=FALSE], 2:3, function(x) X[[i]] %*% x))
+## derivatives of beta* = compmode + C (beta - compmode)
+d2star <- array(apply(dbeta$d2, 2:3, function(x) CH %*% x), dim(dbeta$d2))
+d2eta <- lapply(seq_len(nX), function(i) apply(d2star[idpars == i, , , drop=FALSE], 2:3, function(x) X[[i]] %*% x))
 
+## eigenvectors of the preconditioned Hessian, unscaled by dH, then mapped by C
 eH <- eigen(H$H)
-V <- CH %*% eH$vectors
-XV <- lapply(seq_len(nX), function(i) X[[i]] %*% (H$dH[idpars == i] * V[idpars == i, , drop=FALSE]))
+V <- CH %*% (H$dH * eH$vectors)
+XV <- lapply(seq_len(nX), function(i) X[[i]] %*% V[idpars == i, , drop=FALSE])
 
 beta <- likdata$compmode + likdata$CH %*% (dbeta$d0 - likdata$compmode)
 
 GH <- likdata$k * likfns$d340(beta, likdata)
-
-dbeta$d1 <- CH %*% dbeta$d1
 
 d2H <- array(0, c(nb, nsp, nsp))
 
@@ -194,17 +157,18 @@ list(d2 = trd2H)
   dbeta$d1 <- CH %*% dbeta$d1
   
   d1eta <- lapply(seq_len(nX), function(i) X[[i]] %*% dbeta$d1[idpars == i, , drop=FALSE])
-  d2eta <- lapply(seq_len(nX), function(i) apply(dbeta$d2[idpars == i, , , drop=FALSE], 2:3, function(x) X[[i]] %*% x))
+  ## derivatives of beta* = compmode + C (beta - compmode)
+  d2star <- array(apply(dbeta$d2, 2:3, function(x) CH %*% x), dim(dbeta$d2))
+  d2eta <- lapply(seq_len(nX), function(i) apply(d2star[idpars == i, , , drop=FALSE], 2:3, function(x) X[[i]] %*% x))
   
+  ## eigenvectors of the preconditioned Hessian, unscaled by dH, then mapped by C
   eH <- eigen(H$H)
-  V <- CH %*% eH$vectors
-  XV <- lapply(seq_len(nX), function(i) X[[i]] %*% (H$dH[idpars == i] * V[idpars == i, , drop=FALSE]))
+  V <- CH %*% (H$dH * eH$vectors)
+  XV <- lapply(seq_len(nX), function(i) X[[i]] %*% V[idpars == i, , drop=FALSE])
   
   beta <- likdata$compmode + likdata$CH %*% (dbeta$d0 - likdata$compmode)
   
   GH <- likdata$k * likfns$d340(beta, likdata)
-  
-  dbeta$d1 <- CH %*% dbeta$d1
   
   d2H <- array(0, c(nb, nsp))
   
@@ -228,17 +192,23 @@ list(d2 = trd2H)
   
 }
 
+## k-th column of S_k beta, which .d1beta() stores as a matrix (one column
+## per smoothing parameter) or, in older code, as a list
+.spSlb_k <- function(spSlb, k) {
+  if (is.list(spSlb)) spSlb[[k]] else spSlb[, k]
+}
+
 .d2beta <- function(dbeta, gradH, spSl, H) {
 nsp <- ncol(dbeta$d1)
 nb <- nrow(dbeta$d1)
 d2beta <- array(NA, c(nb, nsp, nsp))
 for (k in 1:nsp) {
   for (l in 1:k) {
-    temp <- gradH[[k]] %*% dbeta$d1[,l]
+    temp <- -gradH[[k]] %*% dbeta$d1[,l]
     temp <- temp - spSl[[k]] %*% dbeta$d1[,l]
     temp <- temp - spSl[[l]] %*% dbeta$d1[,k]
     if (k == l) 
-      temp <- temp - dbeta$spSlb[[k]]
+      temp <- temp - .spSlb_k(dbeta$spSlb, k)
     temp <- .precond_solve(H$cH, temp)
     d2beta[, k, l] <- temp
     if (l != k)
@@ -254,9 +224,9 @@ dbeta
   nb <- nrow(dbeta$d1)
   d2beta <- array(NA, c(nb, nsp))
   for (k in 1:nsp) {
-    temp <- gradH[[k]] %*% dbeta$d1[,k]
+    temp <- -gradH[[k]] %*% dbeta$d1[,k]
     temp <- temp - 2 * spSl[[k]] %*% dbeta$d1[,k]
-    temp <- temp - dbeta$spSlb[[k]]
+    temp <- temp - .spSlb_k(dbeta$spSlb, k)
     temp <- .precond_solve(H$cH, temp)
     d2beta[, k] <- temp
   }

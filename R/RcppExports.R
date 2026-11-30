@@ -638,6 +638,18 @@ rlarged34 <- function(pars, X1, X2, X3, ymat, dupid, dcate) {
     .Call(`_evgam_rlarged34`, pars, X1, X2, X3, ymat, dupid, dcate)
 }
 
+rlargecd0 <- function(pars, X1, X2, X3, ymat, dupid, dcate, drop) {
+    .Call(`_evgam_rlargecd0`, pars, X1, X2, X3, ymat, dupid, dcate, drop)
+}
+
+rlargecd12 <- function(pars, X1, X2, X3, ymat, dupid, dcate, drop) {
+    .Call(`_evgam_rlargecd12`, pars, X1, X2, X3, ymat, dupid, dcate, drop)
+}
+
+rlargecd34 <- function(pars, X1, X2, X3, ymat, dupid, dcate, drop) {
+    .Call(`_evgam_rlargecd34`, pars, X1, X2, X3, ymat, dupid, dcate, drop)
+}
+
 weib3d0 <- function(pars, X1, X2, X3, ymat, dupid, dcate, nhere) {
     .Call(`_evgam_weib3d0`, pars, X1, X2, X3, ymat, dupid, dcate, nhere)
 }

@@ -1589,19 +1589,21 @@
         fit.reml <- .BFGS(rho0, .reml0, .reml1, likfns=likfns, likdata=likdata, Sdata=Sdata, control=likdata$control$outer, trace=trace > 1)
       }
       }
-      rho1 <- fit.reml$par
-      attr(rho1, "beta") <- fit.reml$beta
-      if (correctV) {
-        fit.reml$Hessian <- try(.reml12(rho1, likfns=likfns, likdata=likdata, Sdata=Sdata)[[2]], silent=TRUE)
-        if (inherits(fit.reml$Hessian, "try-error")) 
-          fit.reml$Hessian <- try(.reml2.fd(rho1, likfns=likfns, likdata=likdata, Sdata=Sdata), silent=TRUE)
-        if (inherits(fit.reml$Hessian, "try-error")) 
-          fit.reml$Hessian <- .reml2.fdfd(rho1, likfns=likfns, likdata=likdata, Sdata=Sdata)
-      }
     }  
     
-    if (correctV)
+    ## Hessian of the REML criterion at the estimates, for Vc. Computed here
+    ## for all outer methods: Newton's result carries the attributes of the
+    ## last .reml0() value, whose Hessian is the inner (coefficients') Hessian
+    if (correctV) {
+      rho1 <- fit.reml$par
+      attr(rho1, "beta") <- fit.reml$beta
+      fit.reml$Hessian <- try(.reml12(rho1, likfns=likfns, likdata=likdata, Sdata=Sdata)[[2]], silent=TRUE)
+      if (inherits(fit.reml$Hessian, "try-error")) 
+        fit.reml$Hessian <- try(.reml2.fd(rho1, likfns=likfns, likdata=likdata, Sdata=Sdata), silent=TRUE)
+      if (inherits(fit.reml$Hessian, "try-error")) 
+        fit.reml$Hessian <- .reml2.fdfd(rho1, likfns=likfns, likdata=likdata, Sdata=Sdata)
       fit.reml$invHessian <- .solve_evgam(fit.reml$Hessian)
+    }
     
   }
   
@@ -1662,6 +1664,17 @@
 
 ############ .VpVc ##########################
 
+## inverse of a symmetric matrix restricted to its positive eigenspace, so
+## that a smoothing parameter on a flat or non-convex part of the REML
+## criterion contributes no uncertainty rather than negative variance
+.pos_part_inverse <- function(H) {
+  H <- as.matrix(H)
+  eH <- eigen(.5 * (H + t(H)), symmetric = TRUE)
+  pos <- eH$values > 1e-8 * max(abs(eH$values))
+  U <- eH$vectors[, pos, drop = FALSE]
+  U %*% (t(U) / eH$values[pos])
+}
+
 .VpVc <- function(fitreml, likfns, likdata, Sdata, correctV, sandwich, smooths, trace) {
   if (likdata$outer == 'fixed')
     correctV <- FALSE
@@ -1699,7 +1712,7 @@
         A <- attr(Sdata, 'A')
         if (likdata$some_sp_fixed)
           A <- A[likdata$replacer$rho_change, drop = FALSE, ]
-        Vrho <- pinv(crossprod(A, fitreml$Hessian %*% A))
+        Vrho <- .pos_part_inverse(crossprod(A, fitreml$Hessian %*% A))
         if (!likdata$sparse) {
           Vbetarho <- base::tcrossprod(dbeta %*% Vrho, dbeta)
         } else {

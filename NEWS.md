@@ -26,6 +26,16 @@
 
 * Fixed the inner Newton iterations returning the gradient, Hessian and its Cholesky factor from their starting point rather than from the solution: arithmetic on the coefficients copied the Newton step's attributes onto them. The REML criterion's log-determinant term was therefore evaluated at the starting coefficients, which could stop the outer iterations early, and `trace` reported the starting gradient as the inner gradient.
 
+* Fixed the analytic Hessian of the REML criterion with respect to the log smoothing parameters, which is used for the outer Newton iterations and, through `Vlsp`, for `Vc`. The second derivatives of the coefficients had the wrong sign for the term in the derivative of the Hessian, and indexed the penalised coefficients incorrectly; the second derivative of the penalty term was doubled on the diagonal; and, with some smoothing parameters fixed through `sp`, the Hessian was not reduced to the estimated smoothing parameters (an error, caught silently) or was reduced before rather than after transforming to them. The analytic gradient and Hessian now agree with finite differences.
+
+* Fixed the REML gradient and Hessian for the curvature sandwich adjustment (`sandwich.args = list(method = "curvature")`). The Hessian of the adjusted log-likelihood is C'H(beta*)C, where beta* = compmode + C(beta - compmode), but its derivatives with respect to the log smoothing parameters omitted C' and C, so smoothing parameters didn't maximize the adjusted REML criterion; the second derivatives also omitted C from the second derivatives of the coefficients and from the eigenvectors of the Hessian, and applied it before rather than after the Hessian's preconditioning. Unadjusted and magnitude-adjusted fits were not affected by this.
+
+* `Vc` now uses the inverse of the positive part of the REML Hessian, rather than its pseudo-inverse, so that smoothing parameters on flat or non-convex parts of the criterion contribute no uncertainty rather than negative variance; previously this could give a negative-definite `Vlsp` and hence nonsensical `Vc` and effective degrees of freedom.
+
+* `evgam(..., outer = "newton")` failed when computing `Vc` (`non-conformable arguments`): the Newton iterations' result carried the inner fit's Hessian of the coefficients rather than the REML Hessian of the log smoothing parameters. The REML Hessian for `Vc` is now computed in the same way for all outer methods.
+
+* The finite-difference fallback for the REML Hessian, used if the analytic Hessian fails, no longer fails with more than one smoothing parameter, and now uses central differences that include the dependence of the coefficients on the smoothing parameters.
+
 ## evgam 1.0.3
 
 ### Changes

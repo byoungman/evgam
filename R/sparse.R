@@ -535,6 +535,7 @@ out
       }  
     }
 
+    d1Hl <- crossprod(CH, d1Hl %*% CH)
     trd1H[l] <- .choltr(H$cH, d1Hl)
   
   }
@@ -589,7 +590,7 @@ out
       }  
     }
     
-    d1H[[l]] <- d1Hl
+    d1H[[l]] <- crossprod(CH, d1Hl %*% CH)
     
   }
   

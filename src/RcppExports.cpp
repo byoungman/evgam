@@ -2721,6 +2721,60 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// rlargecd0
+double rlargecd0(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::uvec dupid, int dcate, int drop);
+RcppExport SEXP _evgam_rlargecd0(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP dropSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::List >::type pars(parsSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type X1(X1SEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type X3(X3SEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
+    Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
+    Rcpp::traits::input_parameter< int >::type drop(dropSEXP);
+    rcpp_result_gen = Rcpp::wrap(rlargecd0(pars, X1, X2, X3, ymat, dupid, dcate, drop));
+    return rcpp_result_gen;
+END_RCPP
+}
+// rlargecd12
+arma::mat rlargecd12(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::uvec dupid, int dcate, int drop);
+RcppExport SEXP _evgam_rlargecd12(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP dropSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::List >::type pars(parsSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type X1(X1SEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type X3(X3SEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
+    Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
+    Rcpp::traits::input_parameter< int >::type drop(dropSEXP);
+    rcpp_result_gen = Rcpp::wrap(rlargecd12(pars, X1, X2, X3, ymat, dupid, dcate, drop));
+    return rcpp_result_gen;
+END_RCPP
+}
+// rlargecd34
+arma::mat rlargecd34(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::uvec dupid, int dcate, int drop);
+RcppExport SEXP _evgam_rlargecd34(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP dropSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::List >::type pars(parsSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type X1(X1SEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type X2(X2SEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type X3(X3SEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type ymat(ymatSEXP);
+    Rcpp::traits::input_parameter< arma::uvec >::type dupid(dupidSEXP);
+    Rcpp::traits::input_parameter< int >::type dcate(dcateSEXP);
+    Rcpp::traits::input_parameter< int >::type drop(dropSEXP);
+    rcpp_result_gen = Rcpp::wrap(rlargecd34(pars, X1, X2, X3, ymat, dupid, dcate, drop));
+    return rcpp_result_gen;
+END_RCPP
+}
 // weib3d0
 double weib3d0(Rcpp::List pars, arma::mat X1, arma::mat X2, arma::mat X3, arma::mat ymat, arma::uvec dupid, int dcate, arma::ivec nhere);
 RcppExport SEXP _evgam_weib3d0(SEXP parsSEXP, SEXP X1SEXP, SEXP X2SEXP, SEXP X3SEXP, SEXP ymatSEXP, SEXP dupidSEXP, SEXP dcateSEXP, SEXP nhereSEXP) {
@@ -2982,6 +3036,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_evgam_rlarged0", (DL_FUNC) &_evgam_rlarged0, 7},
     {"_evgam_rlarged12", (DL_FUNC) &_evgam_rlarged12, 7},
     {"_evgam_rlarged34", (DL_FUNC) &_evgam_rlarged34, 7},
+    {"_evgam_rlargecd0", (DL_FUNC) &_evgam_rlargecd0, 8},
+    {"_evgam_rlargecd12", (DL_FUNC) &_evgam_rlargecd12, 8},
+    {"_evgam_rlargecd34", (DL_FUNC) &_evgam_rlargecd34, 8},
     {"_evgam_weib3d0", (DL_FUNC) &_evgam_weib3d0, 8},
     {"_evgam_weib3d12", (DL_FUNC) &_evgam_weib3d12, 8},
     {"_evgam_weib3d34", (DL_FUNC) &_evgam_weib3d34, 8},

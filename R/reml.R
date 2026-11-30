@@ -197,7 +197,7 @@ dbSb <- crossprod(beta, dbeta$spSlb)[1,]
 # second derivatives
 
 d2V <- crossprod(dbeta$d1, H$H0 %*% dbeta$d1)
-diag(d2V) <- diag(d2V) - dbSb
+diag(d2V) <- diag(d2V) - .5 * dbSb
 d2V <- d2V + .5 * dS$d2
 d2V <- d2V + .5 * d2H$d2
 if (likdata$some_sp_fixed)
@@ -273,12 +273,12 @@ list(d2 = -d2V)
   if (likdata$some_sp_fixed)
     dV1 <- dV1[likdata$replacer$rho_change]
   dV2 <- crossprod(d12beta$d1, H$H0 %*% d12beta$d1)
-  diag(dV2) <- diag(dV2) - dbSb
+  diag(dV2) <- diag(dV2) - .5 * dbSb
   dV2 <- dV2 + .5 * dS$d2
   dV2 <- dV2 - .5 * d12H$d2
-  if (likdata$some_sp_fixed)
-    d2V <- d2V[likdata$replacer$rho_change, likdata$replacer$rho_change]
   dV2 <- attr(Sdata, 'A') %*% tcrossprod(dV2, attr(Sdata, 'A'))
+  if (likdata$some_sp_fixed)
+    dV2 <- dV2[likdata$replacer$rho_change, likdata$replacer$rho_change, drop = FALSE]
   list(d1 = -dV1, d2 = -dV2)
 }
 
@@ -311,39 +311,50 @@ list(d2 = -d2V)
   if (likdata$some_sp_fixed)
     dV1 <- dV1[likdata$replacer$rho_change]
   dV2 <- colSums(d12beta$d1 * (H$H0 %*% d12beta$d1))
-  dV2 <- dV2 - dbSb
+  dV2 <- dV2 - .5 * dbSb
   dV2 <- dV2 + .5 * diag(dS$d2)
   dV2 <- dV2 - .5 * d12H$d2
   if (likdata$some_sp_fixed)
-    d2V <- d2V[likdata$replacer$rho_change, likdata$replacer$rho_change]
+    dV2 <- dV2[likdata$replacer$rho_change]
   list(d1 = -dV1, d2 = -dV2)
 }
 
+## REML gradient at pars, with the coefficients re-estimated there, starting
+## from beta0
+.reml1_refit <- function(pars, beta0, likfns, likdata, Sdata) {
+  attr(pars, "beta") <- beta0
+  attr(pars, "beta") <- attr(.reml0(pars, likfns, likdata, Sdata), "beta")
+  as.vector(.reml1(pars, likfns, likdata, Sdata))
+}
+
+## Hessian of the REML criterion by central differences of its analytic
+## gradient; the coefficients are re-estimated at each perturbed point, so
+## that their dependence on the smoothing parameters is included
 .reml2.fd <- function(pars, likfns, likdata, Sdata, H=NULL, beta=NULL, kept=NULL) {
 beta <- attr(pars, "beta")
 eps <- 1e-4
-f0 <- .reml1(pars, likfns, likdata, Sdata, beta=beta, H=H)
 f1 <- matrix(0, length(pars), length(pars))
 for (i in seq_along(pars)) {
-  parsi <- pars
-  parsi[i] <- parsi[i] + eps
-  f1[i,] <- .reml1(parsi, likfns, likdata, Sdata, beta=beta, H=H)
+  up <- lo <- pars
+  up[i] <- up[i] + eps
+  lo[i] <- lo[i] - eps
+  f1[i,] <- (.reml1_refit(up, beta, likfns, likdata, Sdata) -
+             .reml1_refit(lo, beta, likfns, likdata, Sdata)) / (2 * eps)
 }
-f1 <- (f1 - f0) / eps
 .5 * (f1 + t(f1))
 }
 
 .reml2.fdfd <- function(pars, likfns, likdata, Sdata, H=NULL, beta=NULL, kept=NULL) {
 beta <- attr(pars, "beta")
 eps <- 1e-4
-f0 <- .reml1.fd(pars, likfns, likdata, Sdata, beta=beta, H=H)
+f0 <- as.vector(.reml1.fd(pars, likfns, likdata, Sdata, beta=beta, H=H))
 f1 <- matrix(0, length(pars), length(pars))
 for (i in seq_along(pars)) {
   parsi <- pars
   parsi[i] <- parsi[i] + eps
-  f1[i,] <- .reml1.fd(parsi, likfns, likdata, Sdata, beta=beta, H=H)
+  f1[i,] <- as.vector(.reml1.fd(parsi, likfns, likdata, Sdata, beta=beta, H=H))
 }
-f1 <- (f1 - f0) / eps
+f1 <- sweep(f1, 2, f0) / eps
 .5 * (f1 + t(f1))
 }
 
