@@ -134,7 +134,7 @@ evgam <- function(formula, data, family="gev", correctV=TRUE, rho0,
   
   ## initialise inner iteration
   beta <- .setup.inner.inits(inits, temp.data$lik.data, family.info$lik.fns, 
-                             family.info$npar, family, args)
+                             family.info$npar, family, args, trace)
   lik.data <- .sandwich(temp.data$lik.data, beta)
   if (family == 'gpdab')
     lik.data$gpdab <- attr(beta, 'ab')

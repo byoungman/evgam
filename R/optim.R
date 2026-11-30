@@ -246,6 +246,10 @@
   it <- 0
   okay <- TRUE
   f0 <- fn(pars, ...)
+  if (!is.null(attr2pass) && !all(attr2pass %in% names(attributes(f0))))
+    stop("the objective could not be evaluated at the starting values of the outer ",
+         "iterations; try other starting values, e.g. through `inits` or the ",
+         "starting smoothing parameters, or a simpler model")
   g1 <- NULL
   ## control$iH0 optionally gives a starting inverse Hessian approximation
   I <- diag(length(pars))

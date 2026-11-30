@@ -36,6 +36,14 @@
 
 * The finite-difference fallback for the REML Hessian, used if the analytic Hessian fails, no longer fails with more than one smoothing parameter, and now uses central differences that include the dependence of the coefficients on the smoothing parameters.
 
+* The sandwich adjustment's `method` and `force` are now read from `args`, like its other options; previously they were only read from the deprecated `sandwich.args`, so `args = list(sandwich = TRUE, id = ..., method = "curvature")` silently gave a magnitude adjustment. An unrecognised `method` is now an error, as are a missing `id`, or one that isn't a variable in `data`, and `compact = TRUE` or `sparse = TRUE`, which the adjustment doesn't support and which previously failed with internal errors. `args = list(sandwich = FALSE, ...)` now gives an unadjusted fit; previously it set up, but didn't apply, an adjustment.
+
+* Fixed the curvature adjustment's setup, which inverted the result of the Cholesky decomposition of the clusters' score covariance, J: when J was singular, e.g. with fewer clusters than coefficients, it failed with an uninformative error from `svd()`. It now says that more clusters are needed (or perturbs with `force = TRUE`).
+
+* Models with a single coefficient, e.g. `evgam(y ~ 1, family = "exponential")`, failed because their zero penalty matrix had no rows; they now fit, with or without a sandwich adjustment, whose cluster score covariance also had the wrong dimension for a single coefficient. The sandwich adjustment now also handles the quadrature points of `family = "ppexi"` as for `"pp"`.
+
+* If the REML criterion can't be evaluated at the starting smoothing parameters, the outer BFGS iterations now stop with an informative error, rather than failing when the gradient is first evaluated.
+
 ## evgam 1.0.3
 
 ### Changes

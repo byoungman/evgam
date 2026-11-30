@@ -622,6 +622,18 @@
        "or a matrix the same dimension as the response")
 }
 
+## checks of the sandwich adjustment's options, before the data are set up
+.check.sandwich.args <- function(args, data, compact, sparse) {
+  if (is.null(args$id) || length(args$id) != 1 || !(args$id %in% names(data)))
+    stop("the sandwich adjustment needs `id' in `args': the name of the variable ",
+         "in `data' that identifies independent clusters")
+  if (compact)
+    stop("the sandwich adjustment isn't available with compact = TRUE")
+  if (sparse)
+    stop("the sandwich adjustment isn't available with sparse = TRUE")
+  invisible(TRUE)
+}
+
 .setup.data <- function(data, responsename, formula, family, nms, removeData, 
                         gpdargs, exiargs, aldargs, pp, knots, maxdata, maxspline, compact, sargs, 
                         outer, trace, gamma, bgevargs, sparse, args, ctrl, jitter) {
@@ -632,6 +644,8 @@
   if (length(deprecated_args) > 0)
     warning('Use of ***.args = ... is deprecated. Use evgam(..., args = ...) instead.')
   args <- c(args, deprecated_args)
+  if (isTRUE(args$sandwich))
+    .check.sandwich.args(args, data, compact, sparse)
   
   for (i in seq_along(responsename)) {
     if (!(responsename[i] %in% names(data))) {
@@ -732,11 +746,7 @@
   lik.data$Mp <- sum(unlist(sapply(gams, function(y) c(1, sapply(y$smooth, function(x) x$null.space.dim)))))
   lik.data$const <- .5 * lik.data$Mp * log(2 * pi)
   lik.data$nobs <- nrow(lik.data$y)
-  if (is.null(lik.data$args$sandwich)) {
-    lik.data$sandwich <- FALSE
-  } else {
-    lik.data$sandwich <- lik.data$args$sandwich
-  }
+  lik.data$sandwich <- isTRUE(lik.data$args$sandwich)
   if (attr(formula, "censored")) {
     lik.data$censored <- TRUE
     # check right-censored values not below left censored values
@@ -868,14 +878,17 @@
   lik.data$subsampling <- subsampling
   gotsmooth <- which(sapply(gams, function(x) length(x$sp)) > 0)
   lik.data$k <- 1 / gamma
-  if (is.null(args$sandwich)) {
+  if (!isTRUE(args$sandwich)) {
     lik.data$adjust <- 0
   } else {
     if (gamma != 1)
       stop("Can't have gamma != 1 and sandwich adjustment.")
-    if (is.null(sargs$method)) 
-      sargs$method <- "magnitude"
-    if (sargs$method == "curvature") {
+    if (is.null(args$method))
+      args$method <- "magnitude"
+    if (!(args$method %in% c("magnitude", "curvature")))
+      stop("sandwich adjustment `method' should be \"magnitude\" or \"curvature\"")
+    lik.data$sandwich.method <- args$method
+    if (args$method == "curvature") {
       if (trace > 0) 
         message(paste("Sandwich adjustment method: curvature"))
       lik.data$adjust <- 2
@@ -897,9 +910,7 @@
     agg$X <- .X.evgam(lik.data$gams, dfbind(args$data))
     lik.data$agg <- agg
   }}
-  if (is.null(sargs$force)) 
-    sargs$force <- FALSE
-  lik.data$force <- sargs$force
+  lik.data$force <- isTRUE(args$force)
   lik.data$npar <- attr(formula, "npar")
   lik.data$sparse <- sparse
   lik.data$some_sp_fixed <- FALSE
@@ -1195,21 +1206,9 @@
   out
 }
 
-############ .sandwich.C ##########################
-
-.sandwich.C <- function(H, J) {
-  iJ <- pinv(J)
-  HA <- crossprod(H, crossprod(iJ, H))
-  sH <- svd(H)
-  M <- sqrt(sH$d) * t(sH$v)
-  sHA <- svd(HA)
-  MA <- sqrt(sHA$d) * t(sHA$v)
-  solve(M, MA)
-}
-
 ############ .setup.inner.inits ##########################
 
-.setup.inner.inits <- function(inits, likdata, likfns, npar, family, args) {
+.setup.inner.inits <- function(inits, likdata, likfns, npar, family, args, trace = 0) {
   
   likdata0 <- likdata
   likdata0$sparse <- FALSE
@@ -1371,7 +1370,7 @@
   compmode <- 0 * beta0
   k <- likdata$k
   if (!likdata$sparse) {
-    CH <- diag(compmode + 1)
+    CH <- diag(length(beta0))
   } else {
     CH <- Matrix::Diagonal(length(beta0), compmode + 1)
   }
@@ -1383,65 +1382,13 @@
     diagH <- Matrix::Diagonal(length(beta0))
   }
   if (likdata$sandwich) {
+    # adjustment evaluated at the unpenalised maximum composite likelihood estimates
     beta0 <- .newton_step(beta0, .nllh.nopen, .search.nopen, likdata=likdata, likfns=likfns, control=likdata$control$inner)$par
-    H <- .gH.nopen(beta0, likdata=likdata, likfns=likfns, sandwich=TRUE)
-    if (family == "pp") {
-      J0 <- H[[1]]
-      J <- J0[,!likdata$ppq]
-      J0 <- rowSums(J0[,likdata$ppq])
-      J <- split(as.data.frame(t(J)), likdata$sandwich.split)
-      wts <- sapply(J, nrow)
-      wts <- wts / sum(wts)
-      J <- sapply(J, colSums)
-      J <- J + J0 %o% wts
-      J <- tcrossprod(J)
-    } else {
-      J <- split(as.data.frame(t(H[[1]])), likdata$sandwich.split)
-      J <- sapply(J, colSums)
-      J <- tcrossprod(J)
-    }
-    H <- H[[2]]
-    diagH <- diag(H)
-    cholH <- try(chol(H), silent=TRUE)
-    if (inherits(cholH, "try-error")) {
-      if (!likdata$force) {
-        stop("Hessian of unpenalised MLE not positive definite.\n  Supply `force=TRUE' to `sandwich.args' to perturb it to be positive definite.")
-      } else {
-        if (trace >= 0)
-          message("Hessian perturbed to be positive definite for sandwich adjustment.")
-        iH <- pinv(H)
-      }
-    } else {
-      iH <- chol2inv(cholH)
-    }
-    if (likdata$adjust == 2) {
-      cholJ <- try(chol(J), silent=TRUE)
-      if (inherits(cholJ, "try-error") & likdata$adjust == 2) {
-        HA <- crossprod(backsolve(cholJ, H, transpose=TRUE))
-      } else {
-        iHA <- tcrossprod(crossprod(iH, J), iH)
-        choliHA <- try(chol(iHA), silent=TRUE)
-        if (inherits(choliHA, "try-error")) {
-          if (!likdata$force) {
-            stop("Sandwich variance not positive definite.\n  Supply `force=TRUE' to `sandwich.args' to perturb it to be positive definite.")
-          } else {
-            if (trace >= 0)
-              message("Sandwich variance perturbed to be positive definite.")
-            HA <- pinv(iHA)
-          }
-        } else {
-          HA <- chol2inv(choliHA)
-        }
-      }
-      sH <- svd(H)
-      M <- sqrt(sH$d) * t(sH$v)
-      sHA <- svd(HA)
-      MA <- sqrt(sHA$d) * t(sHA$v)
-      CH <- solve(M, MA)
-      compmode <- beta0
-    } else {
-      k <- 1 / mean(diag(crossprod(iH, J)))
-    }
+    adj <- .sandwich.adjustment(beta0, likdata, likfns, family, trace)
+    k <- adj$k
+    CH <- adj$CH
+    compmode <- adj$compmode
+    diagH <- diag(adj$H)
   }
   if (likdata$control$inits$neldermead >= 2) {
     likdata$CH <- CH
@@ -1628,7 +1575,7 @@
   
   # fit.inner <- .newton_step(beta, .nllh.nopen, .search.nopen, likdata=likdata, likfns=likfns, control=likdata$control$inner)
   
-  likdata$S <- diag(0 * beta)
+  likdata$S <- diag(0, length(beta))
   
   fit.inner <- .newton_step(beta, .nllh.pen, .search.pen, likdata=likdata, likfns=likfns, control=likdata$control$inner)
   
