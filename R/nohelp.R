@@ -399,7 +399,7 @@ id2 <- which(id)
 beta <- coef(obj)[id]
 ese <- sqrt(obj$Vp[cbind(id2, id2)])
 tval <- beta / ese
-pval <- pnorm(-abs(tval))
+pval <- 2 * pnorm(-abs(tval))
 out <- try(data.frame(beta, ese, tval, pval))
 rownames(out) <- colnames(obj$X[,id, drop=FALSE])
 out
